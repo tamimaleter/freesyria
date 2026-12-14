@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منبر المواطنة والحداثة | مدونة فكرية وسياسية للشأن السوري</title>
+    
+    <!-- تحميل خطوط جوجل العربية الأنيقة: Amiri للعناوين التحريرية و IBM Plex Sans Arabic للنصوص -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- إعدادات Tailwind المخصصة للألوان والخطوط والوضع الليلي -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"IBM Plex Sans Arabic"', 'sans-serif'],
+                        serif: ['"Amiri"', 'serif'],
+                    },
+                    colors: {
+                        paper: {
+                            light: '#FAF9F6',
+                            card: '#FFFFFF',
+                            dark: '#0F172A',
+                            darkCard: '#1E293B'
+                        },
+                        civic: {
+                            navy: '#1E3A5F',
+                            navyLight: '#2B548A',
+                            gold: '#B48A3E',
+                            goldLight: '#D4AF37',
+                            olive: '#3D5A45'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-paper-light text-slate-800 dark:bg-paper-dark dark:text-slate-100 font-sans antialiased transition-colors duration-300 selection:bg-civic-gold/20 selection:text-civic-navy dark:selection:text-civic-goldLight">
+
+    <!-- إشعار تفاعلي عائم (Toast Notification) بديل لـ alert() -->
+    <div id="toast-container" class="fixed bottom-6 left-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- الشريط العلوي للتنقل (Navbar) -->
+    <header class="sticky top-0 z-40 bg-paper-light/95 dark:bg-paper-dark/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20 gap-4">
+                
+                <!-- الشعار وهوية المدونة -->
+                <a href="#" class="flex items-center gap-3 group shrink-0">
+                    <div class="w-11 h-11 rounded-xl bg-civic-navy dark:bg-civic-gold flex items-center justify-center text-white dark:text-slate-900 shadow-sm group-hover:scale-105 transition-transform">
+                        <!-- أيقونة الميزان والعمود المدني (SVG) -->
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m-7-4h14M5 7l7-4 7 4M5 7l-2 6h4l-2-6zm14 0l-2 6h4l-2-6z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="block font-serif text-xl sm:text-2xl font-bold text-civic-navy dark:text-white leading-tight">منبر المواطنة والحداثة</span>
+                        <span class="block text-xs text-slate-500 dark:text-slate-400">نحو دولة مدنية ديمقراطية في سوريا</span>
+                    </div>
+                </a>
+
+                <!-- روابط التنقل الرئيسية (سطح المكتب) -->
+                <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
+                    <a href="#hero" class="hover:text-civic-navy dark:hover:text-civic-goldLight transition-colors">الرئيسية</a>
+                    <a href="#comparison-section" class="hover:text-civic-navy dark:hover:text-civic-goldLight transition-colors font-semibold text-civic-navy dark:text-civic-goldLight">تحليل المقارنات السياسية</a>
+                    <a href="#articles-section" class="hover:text-civic-navy dark:hover:text-civic-goldLight transition-colors">المقالات والأبحاث</a>
+                    <a href="#charters-section" class="hover:text-civic-navy dark:hover:text-civic-goldLight transition-colors">الشرعية الدولية</a>
+                    <a href="#manifesto-section" class="hover:text-civic-navy dark:hover:text-civic-goldLight transition-colors">عن الكاتب والمنهج</a>
+                </nav>
+
+                <!-- أدوات التفاعل: البحث، نشر مقال، الوضع الليلي، وقائمة الجوال -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- حقل البحث الفوري -->
+                    <div class="relative hidden md:block w-56 lg:w-64">
+                        <input type="text" id="search-input" placeholder="ابحث في المقالات والمفاهيم..." 
+                            class="w-full bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl py-2 pr-9 pl-3 text-sm focus:outline-none focus:border-civic-navy dark:focus:border-civic-gold transition-colors">
+                        <svg class="w-4 h-4 text-slate-400 absolute right-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </div>
+
+                    <!-- زر لوحة الكاتب (نشر مقال جديد) -->
+                    <button onclick="openEditorModal()" class="flex items-center gap-1.5 bg-civic-navy hover:bg-civic-navyLight dark:bg-civic-gold dark:hover:bg-civic-goldLight text-white dark:text-slate-900 font-medium text-xs sm:text-sm px-3.5 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        <span class="hidden sm:inline">نشر مقال</span>
+                    </button>
+
+                    <!-- زر تبديل الوضع الليلي والنهاري -->
+                    <button id="theme-toggle" aria-label="تبديل المظهر" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer">
+                        <!-- أيقونة الشمس (تظهر في الوضع الليلي) -->
+                        <svg id="sun-icon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                        </svg>
+                        <!-- أيقونة القمر (تظهر في الوضع النهاري) -->
+                        <svg id="moon-icon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                        </svg>
+                    </button>
+
+                    <!-- زر قائمة الجوال -->
+                    <button id="mobile-menu-btn" aria-label="القائمة" class="lg:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- قائمة التنقل المنسدلة للجوال -->
+            <div id="mobile-menu" class="hidden lg:hidden pb-4 pt-2 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                <div class="relative">
+                    <input type="text" id="mobile-search-input" placeholder="ابحث في المقالات..." 
+                        class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl py-2 pr-9 pl-3 text-sm">
+                    <svg class="w-4 h-4 text-slate-400 absolute right-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+                <nav class="flex flex-col gap-2 text-sm font-medium">
+                    <a href="#hero" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">الرئيسية</a>
+                    <a href="#comparison-section" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-civic-navy dark:text-civic-goldLight">تحليل المقارنات السياسية</a>
+                    <a href="#articles-section" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">المقالات والأبحاث</a>
+                    <a href="#charters-section" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">الشرعية الدولية وحقوق الإنسان</a>
+                    <a href="#manifesto-section" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">عن الكاتب والمنهج الفكري</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- القسم الافتتاحي (Hero Section & Featured Editorial) -->
+    <section id="hero" class="relative overflow-hidden border-b border-slate-200/80 dark:border-slate-800 bg-gradient-to-b from-slate-100/70 to-paper-light dark:from-slate-900/90 dark:to-paper-dark py-12 sm:py-16 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                
+                <!-- البيان التأسيسي للمنصة -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-civic-navy/10 dark:bg-civic-gold/15 text-civic-navy dark:text-civic-goldLight text-xs font-semibold tracking-wide">
+                        <span class="w-2 h-2 rounded-full bg-civic-gold"></span>
+                        منصة فكرية مستقلة • سوريا المستقبل
+                    </div>
+                    
+                    <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white leading-snug">
+                        نحو عقد اجتماعي سوري حديث: <span class="text-civic-navy dark:text-civic-goldLight">المواطنة المتساوية</span>، سيادة القانون، وحياد الدولة.
+                    </h1>
+                    
+                    <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+                        مساحة نقدية وتحليلية تسعى لتفكيك البنى التقليدية والسلطوية، وتأسيس خطاب سياسي مدني يستند إلى الحداثة، فصل الدين عن مؤسسات الدولة والتشريع، والمرجعية الكاملة للقرارات الأممية والمواثيق الدولية لحقوق الإنسان.
+                    </p>
+                    
+                    <div class="flex flex-wrap items-center gap-4 pt-2">
+                        <a href="#articles-section" class="px-6 py-3 rounded-xl bg-civic-navy hover:bg-civic-navyLight dark:bg-civic-gold dark:hover:bg-civic-goldLight text-white dark:text-slate-900 font-semibold text-sm shadow-sm transition-all">
+                            استكشف الأوراق والمقالات
+                        </a>
+                        <a href="#charters-section" class="px-6 py-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:border-civic-navy dark:hover:border-civic-gold text-slate-800 dark:text-slate-200 font-medium text-sm transition-all">
+                            المرجعيات والقرارات الدولية
+                        </a>
+                    </div>
+
+                    <!-- ركائز الخطاب -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-slate-200/80 dark:border-slate-800">
+                        <div>
+                            <span class="block font-serif text-xl sm:text-2xl font-bold text-civic-navy dark:text-civic-goldLight">المواطنة</span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400">حقوق متساوية بلا تمييز</span>
+                        </div>
+                        <div>
+                            <span class="block font-serif text-xl sm:text-2xl font-bold text-civic-navy dark:text-civic-goldLight">العلمانية</span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400">حياد الدولة وحرية الضمير</span>
+                        </div>
+                        <div>
+                            <span class="block font-serif text-xl sm:text-2xl font-bold text-civic-navy dark:text-civic-goldLight">الشرعية الدولية</span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400">مرجعية القانون وحقوق الإنسان</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- بطاقة المقال الافتتاحي المميز (Featured Article) -->
+                <div class="lg:col-span-5">
+                    <article id="featured-article-card" class="bg-paper-card dark:bg-paper-darkCard rounded-2xl p-6 sm:p-8 border border-slate-200/90 dark:border-slate-700/80 shadow-lg relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-full h-1.5 bg-gradient-to-l from-civic-navy via-civic-gold to-civic-olive"></div>
+                        
+                        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-4">
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-300 font-semibold">ملف العدد الرئيسي</span>
+                            <span>12 دقيقة قراءة</span>
+                        </div>
+                        
+                        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mb-3 leading-snug group-hover:text-civic-navy dark:group-hover:text-civic-goldLight transition-colors">
+                            القرار 2254 والعقد الاجتماعي: لماذا لا يمكن بناء دولة حديثة دون تحييد الفضاء العام؟
+                        </h2>
+                        
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                            قراءة معمقة في العلاقة العضوية بين الانتقال السياسي وفق القرارات الأممية، وبين تأسيس دستور مدني حديث يضمن مساواة السوريين أمام القانون بمعزل عن الانتماءات الطائفية أو الدينية أو القومية.
+                        </p>
+                        
+                        <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-full bg-civic-navy/10 dark:bg-slate-700 flex items-center justify-center font-serif font-bold text-civic-navy dark:text-civic-goldLight">
+                                    ت.1
+                                </div>
+                                <div>
+                                    <span class="block text-xs font-semibold text-slate-800 dark:text-slate-200">أستاذ تميم 1</span>
+                                    <span class="block text-[11px] text-slate-400">باحث في القانون العام والفكر السياسي</span>
+                                </div>
+                            </div>
+                            
+                            <button onclick="openArticleModal(1)" class="inline-flex items-center gap-1 text-sm font-semibold text-civic-navy dark:text-civic-goldLight hover:underline cursor-pointer">
+                                <span>اقرأ الدراسة</span>
+                                <svg class="w-4 h-4 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </article>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- قسم المقارنة السياسية والحقوقية الشاملة (Political & Rights Comparison) -->
+    <!-- ===================================================================== -->
+    <section id="comparison-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-b border-slate-200/80 dark:border-slate-800">
+        <!-- عنوان القسم والمدخل التحليلي -->
+        <div class="max-w-4xl mb-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 text-red-700 dark:text-red-300 text-xs font-bold mb-3">
+                <span>ملف تحليلي وحقوقي مقارن</span>
+            </div>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-4 leading-snug">
+                وجهان للاستبداد في سوريا: قراءة حقوقية مقارنة بين نظام الأسد وسلطة هيئة تحرير الشام / الجولاني
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                انطلاقاً من معايير القانون الدولي لحقوق الإنسان والقرارات الأممية، يرفض التيار المدني الديمقراطي المفاضلة بين أشكال الاستبداد؛ فكلا النموذجين القائمين على الأرض يمثلان نقيضاً لمفهوم الدولة الحديثة، ويشتركان في احتكار السلطة، قمع الحريات، وارتكاب انتهاكات جسيمة موثقة أممياً في سبيل البقاء في الحكم، مما يجعل <strong>الدولة المدنية الديمقراطية العلمانية</strong> البديل الوحيد القابل للحياة.
+            </p>
+        </div>
+
+        <!-- أزرار التبديل التفاعلية لاستعراض المحاور التفصيلية أو الجدول الشامل -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div class="flex flex-wrap gap-2" id="comp-filter-group">
+                <button onclick="filterComparisonRows('all', this)" class="comp-tab active px-4 py-2 rounded-xl text-xs font-semibold bg-civic-navy text-white dark:bg-civic-gold dark:text-slate-900 transition-all cursor-pointer">
+                    جميع محاور المقارنة (6)
+                </button>
+                <button onclick="filterComparisonRows('rights', this)" class="comp-tab px-4 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-civic-navy transition-all cursor-pointer">
+                    الانتهاكات وحقوق الإنسان
+                </button>
+                <button onclick="filterComparisonRows('governance', this)" class="comp-tab px-4 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-civic-navy transition-all cursor-pointer">
+                    السلطة والتعددية والدين
+                </button>
+                <button onclick="filterComparisonRows('international', this)" class="comp-tab px-4 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-civic-navy transition-all cursor-pointer">
+                    الشرعية الدولية والقرار 2254
+                </button>
+            </div>
+
+            <button onclick="openArticleModal(7)" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-civic-navy/10 dark:bg-civic-gold/15 text-civic-navy dark:text-civic-goldLight text-xs font-bold hover:bg-civic-navy/20 transition-colors cursor-pointer">
+                <span>اقرأ الدراسة الكاملة الموثقة بالتقارير الدولية</span>
+                <svg class="w-4 h-4 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- جدول المقارنة التحليلي المتجاوب -->
+        <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700/90 shadow-sm bg-paper-card dark:bg-paper-darkCard">
+            <table class="w-full text-right border-collapse min-w-[820px]">
+                <thead>
+                    <tr class="border-b border-slate-200 dark:border-slate-700 bg-slate-100/90 dark:bg-slate-800/90 text-xs sm:text-sm">
+                        <th class="p-4 font-serif font-bold text-slate-800 dark:text-slate-200 w-1/6">محور المقارنة</th>
+                        <th class="p-4 font-serif font-bold text-red-800 dark:text-red-300 bg-red-50/60 dark:bg-red-950/25 w-[27%]">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>
+                                <span>نظام الأسد (الاستبداد الأمني الشمولي)</span>
+                            </div>
+                        </th>
+                        <th class="p-4 font-serif font-bold text-amber-800 dark:text-amber-300 bg-amber-50/60 dark:bg-amber-950/25 w-[27%]">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span>
+                                <span>سلطة الجولاني / هيئة تحرير الشام (الاستبداد الفصائلي الأيديولوجي)</span>
+                            </div>
+                        </th>
+                        <th class="p-4 font-serif font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-50/70 dark:bg-emerald-950/25 w-[30%]">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                                <span>نموذج الدولة المدنية الديمقراطية (البديل المنشود)</span>
+                            </div>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200/80 dark:divide-slate-800 text-xs sm:text-sm leading-relaxed">
+                    <!-- الصف 1: مصدر الشرعية -->
+                    <tr data-group="governance" class="comp-row hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                        <td class="p-4 font-bold text-slate-900 dark:text-white align-top">مصدر الشرعية والسلطة</td>
+                        <td class="p-4 text-slate-700 dark:text-slate-300 bg-red-50/20 dark:bg-red-950/10 align-top">
+                            شرعية الأمر الواقع القائمة على التوريث العائلي، احتكار الأجهزة الأمنية والعسكرية، واستفتاءات شكلية تفتقر لأي معايير تنافسية أو رقابة دولية.
+                        </td>
+                        <td class="p-4 text-slate-700 dark:text-slate-300 bg-amber-50/20 dark:bg-amber-950/10 align-top">
+                            شرعية الغلبة العسكرية والتنظيمية والفصائلية، وفرض سلطة أمر واقع عبر مجلس شورى معيّن وحكومة "إنقاذ" تابعة لقيادة التنظيم دون تفويض شعبي.
+                        </td>
+                        <td class="p-4 text-slate-800 dark:text-slate-200 bg-emerald-50/25 dark:bg-emerald-950/10 align-top font-medium">
+                            الإرادة الشعبية الحرة عبر انتخابات دورية تعددية ونزيهة بإشراف أممي، ضمن عقد اجتماعي دستوري يكرس التداول السلمي للسلطة وفصل السلطات.
+                        </td>
+                    </tr>
+
+                    <!-- الصف 2: الانتهاكات وحقوق الإنسان -->
+                    <tr data-group="rights" class="comp-row hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                        <td class="p-4 font-bold text-slate-900 dark:text-white align-top">الانتهاكات الجسيمة وحقوق الإنسان</td>
+                        <td class="p-4 text-slate-700 dark:text-slate-300 bg-red-50/20 dark:bg-red-950/10 align-top">
+                            وثقت لجان التحقيق الدولية ارتكاب جرائم ضد الإنسانية وجرائم حرب، شملت القصف الممنهج، استخدام الأسلحة الكيميائية، الإخفاء القسري، والتعذيب المفضي للموت في المعتقلات.
+                        </td>
+                        <td class="p-4 text-slate-700 dark:text-slate-300 bg-amber-50/20 dark:bg-amber-950/10 align-top">
+                            وثقت تقارير الأمم المتحدة ومنظمات حقوقية (مثل هيومن رايتس ووتش والعفو الدولية) ممارسات الاعتقال التعسفي، التعذيب، الإخفاء القسري للمعارضين والنشطاء، والقتل خارج نطاق القانون لقمع الاحتجاجات.
+                        </td>
+                        <td class="p-4 text-slate-800 dark:text-slate-200 bg-emerald-50/25 dark:bg-emerald-950/10 align-top font-medium">
+                            الحظر المطلق للتعذيب والاعتقال التعسفي، صون الكرامة الإنسانية، تفعيل آليات العدالة الانتقالية والمحاسبة الدولية لعدم الإفلات من العقاب، وإخضاع الأجهزة الأمنية للقضاء المستقل.
+                        </td>
+                    </tr>
+
+                    <!-- الصف 3: الحريات العامة والصحافة -->
+                    <tr data-group="rights" class="comp-row hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                        <td class="p-4 font-bold text-slate-900 dark:text-white align-top">الحريات العامة وحرية التعبير</td>
+                        <td class="p-4 text-slate-700 dark:text-slate-300 bg-red-50/20 dark:bg-red-950/10 align-top">
+                            تجريم المعارضة السياسية، قمع التظاهر السلمي بالرصاص الحي، احتكار الإعلام وتكميم الأفواه، وملاحقة الصحفيين والمدافعين عن حقوق الإنسان.
+                        </td>
+                        <td class="p-4 text-slate-700 dark:text-slate-300 bg-amber-50/20 dark:bg-amber-950/10 align-top">
+                            تضييق واسع على الصحفيين والناشطين المدنيين، مداهمة المقرات الإعلامية، فض المظاهرات السلمية بالقوة، وفرض رقابة أمنية وأيديولوجية على الفضاء العام والمنظمات المدنية.
+                        </td>
+                        <td class="p-4 text-slate-800 dark:text-slate-200 bg-emerald-50/25 dark:bg-emerald-950/10 align-top font-medium">
+                            كفالة حرية الرأي والتعبير والصحافة المستقلة، حق التظاهر السلمي وتشكيل الأحزاب والنقابات ومنظمات المجتمع المدني دون قيود أو رقابة مسبقة.
+                        </td>
+                    </tr>
+
+                    <!-- الصف 4: علاقة الدين بالدولة -->
+                    <tr data-group="governance" class="comp-row hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                        <td class="p-4 font-bold text-slate-900 dark:text-white align-top">علاقة الدين بالدولة والمواطنة</td>
+                        <td class="p-4 text-slate-700 dark:text-slate-300 bg-red-50/20 dark:bg-red-950/10 align-top">
+                            توظيف سياسي وأمني للانقسامات الطائفية والمذهبية لتفتيت المجتمع، مع الإبقاء على قوانين أحوال شخصية طائفية تكرس التمييز وتعيق المواطنة المتساوية.
+                        </td>
+                        <td class="p-4 text-slate-700 dark:text-slate-300 bg-amber-50/20 dark:bg-amber-950/10 align-top">
+                            مرجعية أيديولوجية دينية متشددة تقصي التعددية الفكرية، وتفرض قيوداً اجتماعية وقانونية تمييزية على النساء والأقليات والمخالفين في الرأي والمعتقد.
+                        </td>
+                        <td class="p-4 text-slate-800 dark:text-slate-200 bg-emerald-50/25 dark:bg-emerald-950/10 align-top font-medium">
+                            فصل تام للدين عن مؤسسات الدولة والتشريع (العلمانية الديمقراطية)، حياد الدولة الإيجابي، حرية الضمير والمعتقد، وقانون أحوال شخصية مدني موحد يساوي بين جميع المواطنين.
+                        </td>
+                    </tr>
+
+                    <!-- الصف 5: التعددية السياسية -->
+                    <tr data-group="governance" class="comp-row hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                        <td class="p-4 font-bold text-slate-900 dark:text-white align-top">التعددية السياسية وتداول السلطة</td>
+                        <td class="p-4 text-slate-700 dark:text-slate-300 bg-red-50/20 dark:bg-red-950/10 align-top">
+                            نظام الحزب الواحد المهيمن عملياً، وحظر أي معارضة حقيقية قادرة على المنافسة الانتخابية أو الوصول إلى السلطة.
+                        </td>
+                        <td class="p-4 text-slate-700 dark:text-slate-300 bg-amber-50/20 dark:bg-amber-950/10 align-top">
+                            احتكار القرار السياسي والعسكري والاقتصادي بيد قيادة التنظيم، وتصفية الفصائل والقوى المدنية المنافسة، ورفض مبدأ التعددية الحزبية الديمقراطية.
+                        </td>
+                        <td class="p-4 text-slate-800 dark:text-slate-200 bg-emerald-50/25 dark:bg-emerald-950/10 align-top font-medium">
+                            نظام برلماني أو رئاسي ديمقراطي متعدد الأحزاب، يضمن حقوق المعارضة السياسية، ويحظر احتكار السلطة أو عسكرة الحياة المدنية.
+                        </td>
+                    </tr>
+
+                    <!-- الصف 6: الموقف من الشرعية الدولية -->
+                    <tr data-group="international" class="comp-row hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                        <td class="p-4 font-bold text-slate-900 dark:text-white align-top">الالتزام بالقرارات والشرعية الدولية</td>
+                        <td class="p-4 text-slate-700 dark:text-slate-300 bg-red-50/20 dark:bg-red-950/10 align-top">
+                            تعطيل تنفيذ القرار الأممي 2254، التهرب من استحقاقات الانتقال السياسي، ورفض التعاون مع لجان التحقيق الدولية المستقلة.
+                        </td>
+                        <td class="p-4 text-slate-700 dark:text-slate-300 bg-amber-50/20 dark:bg-amber-950/10 align-top">
+                            تنظيم مصنف على قوائم الإرهاب الدولية بموجب قرارات مجلس الأمن، يفتقر لأي شرعية قانونية أو دولية، ويعارض المرجعيات الأممية لحقوق الإنسان والديمقراطية.
+                        </td>
+                        <td class="p-4 text-slate-800 dark:text-slate-200 bg-emerald-50/25 dark:bg-emerald-950/10 align-top font-medium">
+                            التزام كامل بقرار مجلس الأمن 2254 للانتقال السياسي، وسمو الإعلان العالمي لحقوق الإنسان والعهدين الدوليين على القوانين الوطنية دون تحفظات.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- بطاقة الخلاصة التحليلية الموحدة -->
+        <div class="mt-6 p-6 rounded-2xl bg-slate-100/90 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div class="space-y-1">
+                <h4 class="font-serif text-lg font-bold text-civic-navy dark:text-civic-goldLight">الخلاصة السياسية والحقوقية: لا شرعية للاستبداد أياً كان شعاره</h4>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    إن القاسم المشترك بين الاستبداد الأمني (نظام الأسد) والاستبداد الأيديولوجي الفصائلي (سلطة الجولاني) هو مصادرة إرادة السوريين وتحويلهم من مواطنين أحرار إلى رعايا خاضعين للقمع. الخلاص الحقيقي يكمن في تفكيك كلتا المنظومتين وبناء دولة مدنية ديمقراطية تحتكم للقانون والشرعية الدولية.
+                </p>
+            </div>
+            <button onclick="openArticleModal(7)" class="shrink-0 px-5 py-2.5 rounded-xl bg-civic-navy hover:bg-civic-navyLight dark:bg-civic-gold dark:hover:bg-civic-goldLight text-white dark:text-slate-900 font-bold text-xs shadow-sm transition-colors cursor-pointer">
+                قراءة الورقة البحثية كاملة
+            </button>
+        </div>
+    </section>
+
+    <!-- قسم المقالات والتحليلات الفكرية (Articles Feed & Filtering) -->
+    <main id="articles-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        
+        <!-- رأس القسم وأزرار التصفية -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div>
+                <h2 class="font-serif text-3xl font-bold text-slate-900 dark:text-white mb-2">المقالات والأوراق البحثية</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-400">دراسات ومقالات نقدية في الفكر المدني، القانون الدستوري، والشرعية الدولية.</p>
+            </div>
+            
+            <!-- أزرار التصفية حسب التصنيف -->
+            <div id="category-filters" class="flex flex-wrap gap-2">
+                <button data-category="all" class="filter-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-civic-navy text-white dark:bg-civic-gold dark:text-slate-900 transition-all cursor-pointer">
+                    الكل
+                </button>
+                <button data-category="الدولة المدنية والعلمانية" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-civic-navy dark:hover:border-civic-gold transition-all cursor-pointer">
+                    الدولة المدنية والعلمانية
+                </button>
+                <button data-category="الشرعية الدولية والقرارات الأممية" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-civic-navy dark:hover:border-civic-gold transition-all cursor-pointer">
+                    الشرعية الدولية
+                </button>
+                <button data-category="حقوق الإنسان والحريات" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-civic-navy dark:hover:border-civic-gold transition-all cursor-pointer">
+                    حقوق الإنسان والحريات
+                </button>
+                <button data-category="الحداثة والإصلاح القانوني" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-civic-navy dark:hover:border-civic-gold transition-all cursor-pointer">
+                    الحداثة والإصلاح القانوني
+                </button>
+            </div>
+        </div>
+
+        <!-- شبكة عرض المقالات -->
+        <div id="articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            <!-- يتم توليد بطاقات المقالات ديناميكياً عبر JavaScript -->
+        </div>
+
+        <!-- رسالة في حال عدم وجود نتائج للبحث -->
+        <div id="no-results" class="hidden text-center py-16 bg-white dark:bg-slate-800/50 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+            <p class="font-serif text-xl text-slate-600 dark:text-slate-300 mb-2">لم يتم العثور على مقالات تطابق بحثك.</p>
+            <button onclick="resetFilters()" class="text-sm text-civic-navy dark:text-civic-goldLight font-semibold underline cursor-pointer">إعادة عرض جميع المقالات</button>
+        </div>
+    </main>
+
+    <!-- ركن الوثائق والمرجعيات الدولية (International Charters & Resolutions Reference) -->
+    <section id="charters-section" class="bg-slate-100/80 dark:bg-slate-900/70 border-y border-slate-200/80 dark:border-slate-800 py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mb-10">
+                <span class="text-xs font-bold uppercase tracking-wider text-civic-olive dark:text-emerald-400">المرجعية القانونية والأممية</span>
+                <h2 class="font-serif text-3xl font-bold text-slate-900 dark:text-white mt-1 mb-3">ركن المواثيق والقرارات الدولية</h2>
+                <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                    نؤمن بأن الشرعية الدولية ومنظومة حقوق الإنسان تمثلان الضمانة الأساسية لانتقال سوريا نحو دولة قانون حديثة تحمي الفرد وتصون كرامته بمعزل عن أي وصاية أيديولوجية.
+                </p>
+            </div>
+
+            <!-- بطاقات الوثائق التفاعلية -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="charters-grid">
+                <!-- وثيقة 1 -->
+                <div class="bg-paper-card dark:bg-paper-darkCard rounded-2xl p-6 border border-slate-200 dark:border-slate-700/80 shadow-sm hover:shadow-md transition-all">
+                    <div class="flex items-start justify-between gap-4 mb-3">
+                        <span class="px-3 py-1 rounded-lg bg-civic-navy/10 dark:bg-civic-navyLight/30 text-civic-navy dark:text-sky-300 text-xs font-bold">قرار مجلس الأمن 2254 (2015)</span>
+                        <span class="text-xs text-slate-400">الأمم المتحدة</span>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-slate-900 dark:text-white mb-2">خارطة الطريق للانتقال السياسي والحكم ذي المصداقية</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                        ينص القرار على تشكيل هيئة حكم انتقالية جامعة ذات صلاحيات تنفيذية كاملة، وصياغة دستور جديد يكرس التعددية والمواطنة المتساوية، وإجراء انتخابات حرة ونزيهة بإشراف أممي.
+                    </p>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border-r-4 border-civic-gold text-xs text-slate-700 dark:text-slate-300">
+                        <strong>الأهمية المدنية:</strong> ينقل الصراع من منطق الغلبة العسكرية والطائفية إلى مسار دستوري وقانوني ملزم دولياً.
+                    </div>
+                </div>
+
+                <!-- وثيقة 2 -->
+                <div class="bg-paper-card dark:bg-paper-darkCard rounded-2xl p-6 border border-slate-200 dark:border-slate-700/80 shadow-sm hover:shadow-md transition-all">
+                    <div class="flex items-start justify-between gap-4 mb-3">
+                        <span class="px-3 py-1 rounded-lg bg-civic-olive/10 dark:bg-emerald-500/20 text-civic-olive dark:text-emerald-300 text-xs font-bold">الإعلان العالمي لحقوق الإنسان (1948)</span>
+                        <span class="text-xs text-slate-400">الجمعية العامة</span>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-slate-900 dark:text-white mb-2">الأساس الفلسفي والقانوني للكرامة الإنسانية والمساواة</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                        يؤكد في مادته الأولى والثانية على أن جميع الناس يولدون أحراراً متساوين في الكرامة والحقوق دون أي تمييز بسبب العرق أو اللون أو الجنس أو اللغة أو الدين أو الرأي السياسي.
+                    </p>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border-r-4 border-civic-olive text-xs text-slate-700 dark:text-slate-300">
+                        <strong>الأهمية المدنية:</strong> يمثل المرجعية العليا للتشريع الوطني فوق أي اعتبارات تقليدية أو دينية.
+                    </div>
+                </div>
+
+                <!-- وثيقة 3 -->
+                <div class="bg-paper-card dark:bg-paper-darkCard rounded-2xl p-6 border border-slate-200 dark:border-slate-700/80 shadow-sm hover:shadow-md transition-all">
+                    <div class="flex items-start justify-between gap-4 mb-3">
+                        <span class="px-3 py-1 rounded-lg bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs font-bold">العهد الدولي للحقوق المدنية والسياسية (1966)</span>
+                        <span class="text-xs text-slate-400">معاهدة ملزمة</span>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-slate-900 dark:text-white mb-2">حرية الفكر والضمير والمعتقد والتعبير</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                        تكفل المادة (18) حرية الفكر والوجدان والدين، بما في ذلك حرية اعتناق أو عدم اعتناق أي معتقد، كما تكفل المادة (19) حرية التعبير وتداول المعلومات والعمل السياسي السلمي.
+                    </p>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border-r-4 border-civic-navy text-xs text-slate-700 dark:text-slate-300">
+                        <strong>الأهمية المدنية:</strong> يؤسس لحياد الدولة الإيجابي ويحمي الفرد من الإكراه المجتمعي والسلطوي.
+                    </div>
+                </div>
+
+                <!-- وثيقة 4 -->
+                <div class="bg-paper-card dark:bg-paper-darkCard rounded-2xl p-6 border border-slate-200 dark:border-slate-700/80 shadow-sm hover:shadow-md transition-all">
+                    <div class="flex items-start justify-between gap-4 mb-3">
+                        <span class="px-3 py-1 rounded-lg bg-purple-500/10 text-purple-800 dark:text-purple-300 text-xs font-bold">اتفاقية القضاء على التمييز ضد المرأة (CEDAW)</span>
+                        <span class="text-xs text-slate-400">1979</span>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-slate-900 dark:text-white mb-2">المواطنة الكاملة والمساواة الجندرية في القوانين</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                        تلزم الدول بإلغاء كافة القوانين والأعراف التمييزية ضد المرأة، خاصة في قوانين الأحوال الشخصية والجنسية والمشاركة السياسية والاقتصادية.
+                    </p>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border-r-4 border-purple-500 text-xs text-slate-700 dark:text-slate-300">
+                        <strong>الأهمية المدنية:</strong> لا تكتمل الدولة المدنية الحديثة دون قانون أحوال شخصية مدني موحد يساوي بين المرأة والرجل.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- قسم عن الكاتب والمنهج الفكري (About & Manifesto) -->
+    <section id="manifesto-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="bg-paper-card dark:bg-paper-darkCard rounded-3xl p-8 sm:p-12 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                
+                <!-- بطاقة تعريف الكاتب -->
+                <div class="lg:col-span-4 flex flex-col items-center text-center p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                    <div class="w-24 h-24 rounded-2xl bg-gradient-to-br from-civic-navy to-civic-olive flex items-center justify-center text-white font-serif text-3xl font-bold shadow-md mb-4">
+                        ت.1
+                    </div>
+                    <h3 class="font-serif text-2xl font-bold text-slate-900 dark:text-white">أستاذ تميم 1</h3>
+                    <p class="text-xs text-civic-navy dark:text-civic-goldLight font-medium mt-1 mb-4">باحث في القانون الدستوري والفكر السياسي الحديث</p>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        مهتم بقضايا الانتقال الديمقراطي في سوريا، تحديث المنظومات القانونية، وتوطين مفاهيم العلمانية والمواطنة وحقوق الإنسان في الفضاء العام العربي.
+                    </p>
+                    <!-- روابط التواصل -->
+                    <div class="flex items-center gap-3">
+                        <a href="#footer" aria-label="منصة إكس" class="p-2.5 rounded-xl bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-civic-navy dark:hover:text-civic-goldLight border border-slate-200 dark:border-slate-600 transition-colors">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                        </a>
+                        <a href="#footer" aria-label="لينكد إن" class="p-2.5 rounded-xl bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-civic-navy dark:hover:text-civic-goldLight border border-slate-200 dark:border-slate-600 transition-colors">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                        </a>
+                        <a href="#footer" aria-label="البريد الإلكتروني" class="p-2.5 rounded-xl bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-civic-navy dark:hover:text-civic-goldLight border border-slate-200 dark:border-slate-600 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- المرتكزات الفكرية (المانيفستو) -->
+                <div class="lg:col-span-8 space-y-5">
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">المرتكزات الفكرية للمدونة</h2>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                        تنطلق هذه المدونة من قناعة راسخة بأن مأساة سوريا المعاصرة ليست أزمة سلطة فحسب، بل هي أزمة بنية دولة وعقد اجتماعي. وللخروج من دوائر الاستبداد والانقسام الهوياتي، نتبنى أربعة مبادئ تأسيسية غير قابلة للمساومة:
+                    </p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60">
+                            <h4 class="font-bold text-sm text-civic-navy dark:text-civic-goldLight mb-1">1. فصل الدين عن الدولة والسياسة</h4>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">تحرير الفضاء العام والمؤسسات التشريعية والتنفيذية من التوظيف الديني والطائفي، وضمان حرية المعتقد لكل مواطن.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60">
+                            <h4 class="font-bold text-sm text-civic-navy dark:text-civic-goldLight mb-1">2. المواطنة الفردية المتساوية</h4>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">الفرد هو وحدة القياس القانونية والسياسية، لا الطائفة ولا العشيرة ولا القومية، مع صون التنوع الثقافي ضمن إطار الوطن الواحد.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60">
+                            <h4 class="font-bold text-sm text-civic-navy dark:text-civic-goldLight mb-1">3. سمو المواثيق الدولية</h4>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">اعتماد الشرعية الدولية والإعلان العالمي لحقوق الإنسان مرجعاً حاكماً للدستور والقوانين الوطنية دون تحفظات.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60">
+                            <h4 class="font-bold text-sm text-civic-navy dark:text-civic-goldLight mb-1">4. الحداثة والعقلانية النقدية</h4>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">تحديث مناهج التعليم والخطاب الإعلامي والقانوني لتعزيز التفكير النقدي وقيم الديمقراطية والتداول السلمي للسلطة.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- تذييل الصفحة (Footer) -->
+    <footer id="footer" class="bg-slate-900 text-slate-300 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-slate-800">
+                
+                <div class="md:col-span-5 space-y-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-civic-gold flex items-center justify-center text-slate-900 font-bold">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m-7-4h14M5 7l7-4 7 4"/>
+                            </svg>
+                        </div>
+                        <span class="font-serif text-xl font-bold text-white">منبر المواطنة والحداثة</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed max-w-sm">
+                        منصة فكرية مستقلة تُعنى بنشر ثقافة الدولة المدنية الديمقراطية، سيادة القانون، وحقوق الإنسان في سوريا والمنطقة.
+                    </p>
+                </div>
+
+                <div class="md:col-span-3 space-y-2">
+                    <h4 class="text-sm font-bold text-white mb-3">أقسام المنصة</h4>
+                    <ul class="space-y-2 text-xs text-slate-400">
+                        <li><a href="#hero" class="hover:text-civic-goldLight transition-colors">الرئيسية والبيان التأسيسي</a></li>
+                        <li><a href="#comparison-section" class="hover:text-civic-goldLight transition-colors">تحليل المقارنات السياسية والحقوقية</a></li>
+                        <li><a href="#articles-section" class="hover:text-civic-goldLight transition-colors">المقالات والدراسات الفكرية</a></li>
+                        <li><a href="#charters-section" class="hover:text-civic-goldLight transition-colors">ركن القرارات والمواثيق الدولية</a></li>
+                        <li><a href="#manifesto-section" class="hover:text-civic-goldLight transition-colors">عن الكاتب والمنهج</a></li>
+                    </ul>
+                </div>
+
+                <div class="md:col-span-4 space-y-3">
+                    <h4 class="text-sm font-bold text-white">النشرة الفكرية الأسبوعية</h4>
+                    <p class="text-xs text-slate-400">اشترك لتصلك أحدث الأوراق البحثية والتحليلات القانونية مباشرة إلى بريدك.</p>
+                    <form id="newsletter-form" class="flex gap-2">
+                        <input type="email" required placeholder="أدخل بريدك الإلكتروني..." 
+                            class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-civic-gold">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-civic-gold hover:bg-civic-goldLight text-slate-900 font-bold text-xs transition-colors cursor-pointer">
+                            اشتراك
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+            
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
+                <p>© 2026 منبر المواطنة والحداثة. جميع الحقوق الفكرية محفوظة.</p>
+                <p>مبني على قيم الحرية، المساواة، والشرعية الدولية.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- نافذة قراءة المقال الكامل والتعليقات (Article Reader Modal) -->
+    <!-- ===================================================================== -->
+    <div id="reader-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+        <div class="max-w-4xl mx-auto bg-paper-card dark:bg-paper-darkCard rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden my-4">
+            
+            <!-- شريط أدوات القارئ العلوي -->
+            <div class="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-paper-card/95 dark:bg-paper-darkCard/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-2">
+                    <span id="modal-category" class="px-3 py-1 rounded-lg bg-civic-navy/10 dark:bg-civic-gold/15 text-civic-navy dark:text-civic-goldLight text-xs font-semibold"></span>
+                </div>
+                
+                <!-- أدوات التحكم بحجم الخط والنسخ والإغلاق -->
+                <div class="flex items-center gap-2">
+                    <button onclick="adjustFontSize(-1)" title="تصغير الخط" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">A-</button>
+                    <button onclick="adjustFontSize(1)" title="تكبير الخط" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">A+</button>
+                    <button onclick="copyCitation()" title="نسخ اقتباس المقال" class="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        <span class="hidden sm:inline">نسخ الاقتباس</span>
+                    </button>
+                    <button onclick="closeArticleModal()" aria-label="إغلاق" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-red-500 hover:text-white transition-colors cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- محتوى المقال -->
+            <div class="p-6 sm:p-10">
+                <h1 id="modal-title" class="font-serif text-2xl sm:text-4xl font-bold text-slate-900 dark:text-white leading-snug mb-4"></h1>
+                
+                <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400 pb-6 mb-6 border-b border-slate-200 dark:border-slate-800">
+                    <span id="modal-author" class="font-semibold text-slate-700 dark:text-slate-200"></span>
+                    <span>•</span>
+                    <span id="modal-date"></span>
+                    <span>•</span>
+                    <span id="modal-read-time"></span>
+                </div>
+
+                <!-- نص المقال القابل للتحكم بحجم خطه -->
+                <div id="modal-body" class="space-y-5 text-slate-700 dark:text-slate-200 leading-loose text-base transition-all">
+                    <!-- يملأ ديناميكياً -->
+                </div>
+
+                <!-- قسم التعليقات والنقاش المدني -->
+                <div class="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800">
+                    <h3 class="font-serif text-2xl font-bold text-slate-900 dark:text-white mb-2">مساحة الحوار والنقد المدني</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-6">نرحب بالآراء والمداخلات الرصينة التي تثري النقاش حول الدولة المدنية وحقوق الإنسان.</p>
+
+                    <!-- نموذج إضافة تعليق -->
+                    <form id="comment-form" class="bg-slate-50 dark:bg-slate-800/60 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 mb-8 space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">الاسم أو الصفة</label>
+                                <input type="text" id="comment-author" required placeholder="مثال: سامر الخطيب" 
+                                    class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-civic-navy dark:focus:border-civic-gold">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">المداخلة الفكرية</label>
+                            <textarea id="comment-text" rows="3" required placeholder="اكتب رأيك أو تعقيبك هنا..." 
+                                class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-civic-navy dark:focus:border-civic-gold"></textarea>
+                        </div>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-civic-navy hover:bg-civic-navyLight dark:bg-civic-gold dark:hover:bg-civic-goldLight text-white dark:text-slate-900 font-semibold text-xs transition-colors cursor-pointer">
+                            نشر التعليق
+                        </button>
+                    </form>
+
+                    <!-- قائمة التعليقات -->
+                    <div id="comments-list" class="space-y-4">
+                        <!-- تعرض التعليقات هنا -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- نافذة لوحة تحكم الكاتب (نشر مقال جديد) (Author Editor Modal) -->
+    <!-- ===================================================================== -->
+    <div id="editor-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm overflow-y-auto p-4 flex items-center justify-center">
+        <div class="max-w-2xl w-full bg-paper-card dark:bg-paper-darkCard rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 p-6 sm:p-8">
+            <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-200 dark:border-slate-800">
+                <div>
+                    <h3 class="font-serif text-2xl font-bold text-slate-900 dark:text-white">لوحة تحرير ونشر مقال جديد</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">أضف ورقة بحثية أو مقالاً جديداً ليظهر مباشرة في المدونة.</p>
+                </div>
+                <button onclick="closeEditorModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-red-500 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <form id="new-article-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">عنوان المقال</label>
+                    <input type="text" id="art-title" required placeholder="مثال: ضرورة توحيد قانون الأحوال الشخصية في سوريا المستقبل" 
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-civic-navy dark:focus:border-civic-gold">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">التصنيف الفكري</label>
+                        <select id="art-category" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-civic-navy dark:focus:border-civic-gold">
+                            <option value="الدولة المدنية والعلمانية">الدولة المدنية والعلمانية</option>
+                            <option value="الشرعية الدولية والقرارات الأممية">الشرعية الدولية والقرارات الأممية</option>
+                            <option value="حقوق الإنسان والحريات">حقوق الإنسان والحريات</option>
+                            <option value="الحداثة والإصلاح القانوني">الحداثة والإصلاح القانوني</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">اسم الكاتب</label>
+                        <input type="text" id="art-author" value="أستاذ تميم 1" required 
+                            class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-civic-navy dark:focus:border-civic-gold">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">ملخص تنفيذي (يظهر في البطاقة)</label>
+                    <textarea id="art-summary" rows="2" required placeholder="ملخص موجز لأهم أطروحات المقال..." 
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-civic-navy dark:focus:border-civic-gold"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">نص المقال الكامل (افصل بين الفقرات بسطر جديد)</label>
+                    <textarea id="art-content" rows="6" required placeholder="اكتب النص التحليلي الكامل هنا..." 
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-civic-navy dark:focus:border-civic-gold"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+                    <button type="button" onclick="closeEditorModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">إلغاء</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-civic-navy hover:bg-civic-navyLight dark:bg-civic-gold dark:hover:bg-civic-goldLight text-white dark:text-slate-900 font-bold text-xs shadow-sm cursor-pointer">نشر المقال الآن</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- البرمجة التفاعلية للموقع (JavaScript) -->
+    <!-- ===================================================================== -->
+    <script>
+        // قاعدة بيانات المقالات الافتراضية الرصينة
+        let articles = [
+            {
+                id: 7,
+                title: "تماثل الاستبدادين: قراءة حقوقية وسياسية في انتهاكات نظام الأسد وسلطة الجولاني وضرورة الدولة المدنية",
+                category: "حقوق الإنسان والحريات",
+                author: "أستاذ تميم 1",
+                date: "14 كانون الأول 2026",
+                readTime: "14 دقيقة قراءة",
+                summary: "دراسة مقارنة تستند إلى تقارير لجان التحقيق الدولية ومنظمات حقوق الإنسان لتفكيك البنية السلطوية والقمعية لكل من نظام الأسد وسلطة هيئة تحرير الشام، وإثبات أن كلاهما يمثل عائقاً أمام بناء دولة المواطنة والشرعية الدولية.",
+                content: [
+                    "تفرض المنهجية الحقوقية والسياسية الحديثة عدم الوقوع في فخ الثنائيات الزائفة التي تحاول تسويق أحد أشكال الاستبداد بوصفه بديلاً مقبولاً عن استبداد آخر. ففي الحالة السورية، تكشف التقارير الصادرة عن لجنة التحقيق الدولية المستقلة التابعة للأمم المتحدة، ومنظمات مثل هيومن رايتس ووتش والعفو الدولية، أن كلاً من نظام الأسد وسلطة هيئة تحرير الشام (بقيادة الجولاني) يمارسان نمطاً متماثلاً في جوهره يقوم على احتكار السلطة، سحق الحريات العامة، وارتكاب انتهاكات جسيمة بحق المدنيين لمجرد البقاء في الحكم.",
+                    "فمن جهة، أسس نظام الأسد على مدى عقود دولة أمنية شمولية حولت المؤسسات العامة إلى أدوات قمع، وارتكب وفق التوثيقات الأممية جرائم حرب وجرائم ضد الإنسانية شملت القصف الممنهج للمدن، استخدام الأسلحة المحرمة دولياً، الإخفاء القسري لعشرات الآلاف، والتعذيب الممنهج في المعتقلات، فضلاً عن تعطيل أي مسار للانتقال السياسي السلمي المنصوص عليه في قرار مجلس الأمن 2254.",
+                    "ومن جهة أخرى، كرست سلطة هيئة تحرير الشام / الجولاني نموذجاً للاستبداد الفصائلي والأيديولوجي القائم على الغلبة العسكرية وغياب أي تفويض ديمقراطي. وقد وثقت التقارير الحقوقية الدولية قيام هذه السلطة بحملات اعتقال تعسفي واسعة طالت نشطاء مدنيين وصحفيين ومعارضين سياسيين، وممارسة التعذيب والإخفاء القسري في سجونها، وقمع المظاهرات السلمية المطالبة بالحريات والمحاسبة، فضلاً عن فرض قيود أيديولوجية تحد من حرية الضمير وتنتهك حقوق المرأة والأقليات، مع بقاء التنظيم مدرجاً على قوائم الإرهاب الدولية بقرارات أممية.",
+                    "إن جوهر التشابه بين المنظومتين يكمن في عدائهما البنيوي لفكرة المواطنة المتساوية وسيادة القانون الوضعي؛ فبينما يبرر النظام الأمني قمعه بشعارات السيادة والممانعة، تبرر السلطة الفصائلية قمعها بشعارات أيديولوجية ودينية، والنتيجة واحدة: مصادرة إرادة السوريين، تغييب القضاء المستقل، ومنع تداول السلطة.",
+                    "وعليه، فإن المخرج التاريخي والقانوني الوحيد للسوريين لا يكمن في استبدال استبداد أمني باستبداد فصائلي أو ديني، بل في الانتقال الشامل نحو دولة مدنية ديمقراطية علمانية تفصل الدين عن مؤسسات الدولة والتشريع، وتحتكم حصرياً إلى الإعلان العالمي لحقوق الإنسان والعهدين الدوليين وقرارات الشرعية الدولية، بما يضمن المساءلة والعدالة الانتقالية لجميع مرتكبي الانتهاكات دون استثناء."
+                ],
+                comments: [
+                    { author: "تميم 2", date: "14 كانون الأول 2026", text: "ورقة في غاية الوضوح والجرأة الفكرية. وضع كلا النموذجين في ميزان حقوق الإنسان والشرعية الدولية يقطع الطريق أمام أي محاولة لتبييض صفحة الاستبداد أياً كان لونه." },
+                    { author: "تميم 3", date: "14 كانون الأول 2026", text: "المقارنة المنهجية بين الاستبداد الأمني والاستبداد الأيديولوجي تؤكد أن الدولة المدنية العلمانية هي الضمانة الوحيدة لكل السوريين." }
+                ]
+            },
+            {
+                id: 1,
+                title: "القرار 2254 والعقد الاجتماعي: لماذا لا يمكن بناء دولة حديثة دون تحييد الفضاء العام؟",
+                category: "الشرعية الدولية والقرارات الأممية",
+                author: "أستاذ تميم 1",
+                date: "10 كانون الأول 2026",
+                readTime: "12 دقيقة قراءة",
+                summary: "قراءة معمقة في العلاقة العضوية بين الانتقال السياسي وفق القرارات الأممية، وبين تأسيس دستور مدني حديث يضمن مساواة السوريين أمام القانون بمعزل عن الانتماءات الطائفية أو الدينية.",
+                content: [
+                    "إن جوهر الأزمة البنيوية التي عاشتها سوريا على مدى عقود لا يكمن فقط في طبيعة النظام السياسي، بل في غياب عقد اجتماعي حديث يعترف بالفرد بوصفه مواطناً كامل الأهلية، مستقلاً عن انتماءاته الأولية (الدينية، الطائفية، أو القومية). وحين أصدر مجلس الأمن الدولي القرار 2254، فإنه لم يضع مجرد آلية إجرائية لوقف إطلاق النار، بل رسم إطاراً قانونياً لانتقال سياسي يفضي إلى حكم ذي مصداقية وغير طائفي.",
+                    "إن عبارة 'حكم غير طائفي' الواردة في القرارات الأممية تحمل دلالة دستورية عميقة؛ فهي تعني بالضرورة تحييد مؤسسات الدولة والتشريع والفضاء العام عن الأيديولوجيات الدينية والمحاصصات الهوياتية. فالدولة الحديثة، كما بلورتها تجارب الحداثة السياسية، هي كيان اعتباري محايد يقف على مسافة واحدة من جميع مواطنيه، ويستمد شرعيته من الإرادة الشعبية الحرة وسيادة القانون الوضعي.",
+                    "إن محاولة استبدال الاستبداد الشمولي بصيغ محاصصة طائفية أو مرجعيات دينية للتشريع لن يؤدي إلا إلى إعادة إنتاج الأزمة بصورة أكثر هشاشة. لذا، فإن الممر الإلزامي لبناء سوريا المستقبل يمر عبر دستور مدني صريح يفصل الدين عن الدولة، ويجعل من الإعلان العالمي لحقوق الإنسان والعهدين الدوليين المرجعية العليا للحقوق والحريات العامة."
+                ],
+                comments: [
+                    { author: "تميم 2", date: "11 كانون الأول 2026", text: "تحليل دقيق يضع اليد على الجرح. المحاصصة الطائفية هي الوجه الآخر للاستبداد، والحل الحقيقي هو المواطنة الفردية." },
+                    { author: "تميم 4", date: "12 كانون الأول 2026", text: "الربط بين القرار 2254 وضرورة علمنة الدستور نقطة في غاية الأهمية ويجب البناء عليها في أي حوار وطني." }
+                ]
+            },
+            {
+                id: 2,
+                title: "حياد الدولة تجاه الأديان: العلمانية كضمانة لحرية الضمير والتعايش المدني",
+                category: "الدولة المدنية والعلمانية",
+                author: "تميم 2",
+                date: "2 كانون الأول 2026",
+                readTime: "9 دقائق قراءة",
+                summary: "تفكيك الالتباسات المفاهيمية حول العلمانية في الخطاب السياسي السوري، وبيان كيف يحمي حياد الدولة المؤمنين وغير المؤمنين على حد سواء.",
+                content: [
+                    "كثيراً ما يُساء فهم مفهوم العلمانية في السياق العربي والسوري تحديداً، حيث يتم تصويرها خطأً بوصفها معاداة للدين أو إقصاءً للمتدينين. في الحقيقة، العلمانية في جوهرها الدستوري هي مبدأ تنظيمي يهدف إلى تحرير الدولة من الوصاية الدينية، وتحرير الدين من التوظيف السياسي السلطوي.",
+                    "في مجتمع متنوع ثقافياً ودينياً كالمجتمع السوري، يصبح تبني الدولة لهوية دينية محددة أو جعل الفقه الديني مصدراً رئيسياً للتشريع إعلاناً ضمنياً عن وجود مواطنين من الدرجة الأولى وآخرين من الدرجة الثانية. بينما تضمن الدولة المدنية العلمانية حرية الاعتقاد وممارسة الشعائر للجميع، دون أن تمنح أي جماعة امتيازاً قانونياً على حساب الأخرى.",
+                    "إن المادة 18 من العهد الدولي الخاص بالحقوق المدنية والسياسية تكفل لكل إنسان حرية الفكر والضمير والدين، وهذا الحق لا يمكن صونه عملياً إلا في ظل سلطة مدنية محايدة لا تتدخل في ضمائر الناس ولا تفرض عليهم أنماط حياة باسم المقدس."
+                ],
+                comments: [
+                    { author: "تميم 3", date: "3 كانون الأول 2026", text: "توضيح رائع: تحرير الدين من السياسة وتحرير السياسة من الدين هو الشرط الأول للسلم الأهلي." }
+                ]
+            },
+            {
+                id: 3,
+                title: "الإعلان العالمي لحقوق الإنسان كأساس وحيد للتشريع الوطني الحديث",
+                category: "حقوق الإنسان والحريات",
+                author: "تميم 3",
+                date: "24 تشرين الثاني 2026",
+                readTime: "8 دقائق قراءة",
+                summary: "لماذا يجب أن تسمو الاتفاقيات الدولية لحقوق الإنسان على القوانين المحلية في الدستور السوري القادم؟",
+                content: [
+                    "تواجه المنظومة القانونية في سوريا تحدياً مصيرياً يتعلق بتنقيتها من النصوص الاستثنائية والتمييزية التي تراكمت عبر عقود. ولضمان عدم عودة الاستبداد القانوني، لا بد من النص في صلب الدستور على سمو الاتفاقيات والمواثيق الدولية لحقوق الإنسان على القوانين الوطنية.",
+                    "إن الإعلان العالمي لحقوق الإنسان ليس وثيقة غربية كما يروج الخطاب الشعبوي، بل هو خلاصة التجربة الإنسانية المشتركة في مواجهة الحروب والشمولية والتمييز. واعتماده مرجعاً للتشريع يعني أن كرامة الفرد وحريته في التعبير والتنظيم والتنقل حقوق أصيلة لا تمنحها السلطة ولا تملك حق انتزاعها.",
+                    "كما يقتضي هذا التوجه إلغاء كافة التحفظات التي وضعتها الحكومات السابقة على اتفاقية القضاء على جميع أشكال التمييز ضد المرأة (سيداو)، بما يضمن مساواة تامة بين النساء والرجال في حق منح الجنسية، والأهلية القانونية، والمشاركة في صناعة القرار."
+                ],
+                comments: []
+            },
+            {
+                id: 4,
+                title: "من الرعية إلى المواطن: تحديث قوانين الأحوال الشخصية والتربية المدنية",
+                category: "الحداثة والإصلاح القانوني",
+                author: "أستاذ تميم 1",
+                date: "15 تشرين الثاني 2026",
+                readTime: "10 دقائق قراءة",
+                summary: "دراسة نقدية في أثر تعدد المحاكم الطائفية على تماسك المجتمع السوري، وضرورة إقرار قانون أحوال شخصية مدني موحد.",
+                content: [
+                    "لا يمكن الحديث عن مواطنة متساوية بينما يخضع السوريون لقوانين أحوال شخصية متباينة تبعاً لطوائفهم ومذاهبهم. إن تعدد المرجعيات القضائية في قضايا الزواج والطلاق والإرث والحضانة يكرس الانقسام العمودي داخل المجتمع، ويجعل الفرد رهينة لسلطة رجال الدين.",
+                    "إن الحداثة القانونية تقتضي سنّ قانون أحوال شخصية مدني موحد، يخضع له جميع المواطنين أمام قضاء مدني مستقل، ويكفل المساواة الكاملة في الحقوق والواجبات الأسرية، ويحمي حقوق الطفل والمرأة وفق المعايير الدولية.",
+                    "بالتوازي مع الإصلاح القانوني، تبرز الحاجة الملحة لثورة في المناهج التربوية تقوم على التفكير النقدي، الفلسفة، والتربية المدنية، لتنشئة أجيال تؤمن بالحوار والعقلانية وتحتكم إلى القانون لا إلى العصبيات التقليدية."
+                ],
+                comments: [
+                    { author: "تميم 4", date: "17 تشرين الثاني 2026", text: "قانون الأحوال الشخصية المدني الموحد هو حجر الزاوية في بناء الهوية الوطنية الجامعة." }
+                ]
+            },
+            {
+                id: 5,
+                title: "العدالة الانتقالية والمساءلة الدولية: شرط السلام المستدام في سوريا",
+                category: "الشرعية الدولية والقرارات الأممية",
+                author: "تميم 4",
+                date: "5 تشرين الثاني 2026",
+                readTime: "11 دقيقة قراءة",
+                summary: "كيف تساهم الآليات الدولية للمساءلة وعدم الإفلات من العقاب في تأسيس دولة القانون ومنع تكرار الانتهاكات؟",
+                content: [
+                    "إن طي صفحة الماضي دون كشف الحقيقة ومساءلة المسؤولين عن الجرائم الجسيمة لا يصنع سلاماً، بل يؤسس لجولات جديدة من العنف والانتقام الفردي. وتوفر الشرعية الدولية، من خلال الآلية الدولية المحايدة والمستقلة (IIIM) ومبادئ الولاية القضائية العالمية، أدوات قانونية راسخة لتحقيق العدالة.",
+                    "العدالة الانتقالية بمفهومها الحديث تتجاوز المحاكمات الجنائية لتشمل جبر الضرر للضحايا، وإصلاح المؤسسات الأمنية والقضائية لضمان عدم تكرار الانتهاكات، وتخليد الذاكرة الوطنية بما يحفظ كرامة السوريين.",
+                    "إن ربط مسار العدالة الانتقالية بالمعايير الأممية يضمن نزاهة الإجراءات ويبعدها عن منطق الثأر السياسي، ليصبح القانون هو الحكم الوحيد في دولة المواطنة."
+                ],
+                comments: []
+            },
+            {
+                id: 6,
+                title: "حرية التعبير والصحافة المستقلة كسلطة رابعة في الدولة الديمقراطية",
+                category: "حقوق الإنسان والحريات",
+                author: "تميم 3",
+                date: "28 تشرين الأول 2026",
+                readTime: "7 دقائق قراءة",
+                summary: "ضمانات حرية الرأي والبحث العلمي والنقد السياسي في مواجهة الرقابة الذاتية والسلطوية.",
+                content: [
+                    "تُقاس حداثة أي نظام سياسي بمدى تحمله للنقد وحمايته لحرية التعبير والبحث العلمي والفني. ففي الدول الاستبدادية، تُصادر الحقيقة عبر احتكار الإعلام وتجريم الرأي المخالف تحت ذرائع واهية.",
+                    "إن بناء ديمقراطية حقيقية في سوريا يتطلب إلغاء كافة القوانين المقيدة لحرية الصحافة والنشر، وحظر الرقابة المسبقة، وضمان حق الوصول إلى المعلومات، وحماية الصحفيين والباحثين والمفكرين من أي ملاحقة أو تهديد، سواء جاء من السلطة أو من جماعات الضغط المجتمعية."
+                ],
+                comments: []
+            }
+        ];
+
+        // حالة التطبيق الحالية
+        let currentCategory = 'all';
+        let searchQuery = '';
+        let activeArticleId = null;
+        let currentFontSize = 16; // بالبكسل
+
+        // عناصر DOM الرئيسية
+        const articlesGrid = document.getElementById('articles-grid');
+        const noResults = document.getElementById('no-results');
+        const searchInput = document.getElementById('search-input');
+        const mobileSearchInput = document.getElementById('mobile-search-input');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+
+        // 1. تهيئة الوضع الليلي والنهاري (Theme Management)
+        function initTheme() {
+            const savedTheme = localStorage.getItem('civic_blog_theme');
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            localStorage.setItem('civic_blog_theme', isDark ? 'dark' : 'light');
+            showToast(isDark ? 'تم تفعيل الوضع الليلي المريح للقراءة' : 'تم تفعيل الوضع النهاري');
+        // 3.1 تصفية صفوف جدول المقارنة السياسية والحقوقية
+        function filterComparisonRows(group, btnElement) {
+            const tabs = document.querySelectorAll('.comp-tab');
+            tabs.forEach(tab => {
+                tab.classList.remove('active', 'bg-civic-navy', 'text-white', 'dark:bg-civic-gold', 'dark:text-slate-900');
+                tab.classList.add('bg-white', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+            });
+            btnElement.classList.add('active', 'bg-civic-navy', 'text-white', 'dark:bg-civic-gold', 'dark:text-slate-900');
+            btnElement.classList.remove('bg-white', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+
+            const rows = document.querySelectorAll('.comp-row');
+            rows.forEach(row => {
+                if (group === 'all' || row.getAttribute('data-group') === group) {
+                    row.classList.remove('hidden');
+                } else {
+                    row.classList.add('hidden');
+                }
+            });
+        }
+
+        // 3. عرض المقالات وتصفيتها
+        function renderArticles() {
+            const filtered = articles.filter(article => {
+                const matchesCat = currentCategory === 'all' || article.category === currentCategory;
+                const q = searchQuery.trim().toLowerCase();
+                const matchesSearch = !q || 
+                    article.title.toLowerCase().includes(q) || 
+                    article.summary.toLowerCase().includes(q) || 
+                    article.category.toLowerCase().includes(q) ||
+                    article.content.some(p => p.toLowerCase().includes(q));
+                return matchesCat && matchesSearch;
+            });
+
+            articlesGrid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                noResults.classList.remove('hidden');
+                return;
+            } else {
+                noResults.classList.add('hidden');
+            }
+
+            filtered.forEach(article => {
+                const card = document.createElement('article');
+                card.className = 'bg-paper-card dark:bg-paper-darkCard rounded-2xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-civic-navy/40 dark:hover:border-civic-gold/40 transition-all flex flex-col justify-between group';
+                
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-civic-navy dark:text-civic-goldLight text-[11px] font-semibold">
+                                ${article.category}
+                            </span>
+                            <span class="text-[11px] text-slate-400">${article.readTime}</span>
+                        </div>
+                        
+                        <h3 onclick="openArticleModal(${article.id})" class="font-serif text-xl font-bold text-slate-900 dark:text-white mb-2.5 leading-snug group-hover:text-civic-navy dark:group-hover:text-civic-goldLight transition-colors cursor-pointer">
+                            ${article.title}
+                        </h3>
+                        
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5 line-clamp-3">
+                            ${article.summary}
+                        </p>
+                    </div>
+                    
+                    <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                            <span class="font-semibold text-slate-700 dark:text-slate-300 block">${article.author}</span>
+                            <span>${article.date}</span>
+                        </div>
+                        
+                        <button onclick="openArticleModal(${article.id})" class="inline-flex items-center gap-1 text-xs font-bold text-civic-navy dark:text-civic-goldLight hover:underline cursor-pointer">
+                            <span>قراءة المقال</span>
+                            <svg class="w-3.5 h-3.5 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                articlesGrid.appendChild(card);
+            });
+        }
+
+        // أحداث أزرار التصفية
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('active', 'bg-civic-navy', 'text-white', 'dark:bg-civic-gold', 'dark:text-slate-900');
+                    b.classList.add('bg-white', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+                });
+                btn.classList.add('active', 'bg-civic-navy', 'text-white', 'dark:bg-civic-gold', 'dark:text-slate-900');
+                btn.classList.remove('bg-white', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+                
+                currentCategory = btn.getAttribute('data-category');
+                renderArticles();
+            });
+        });
+
+        // أحداث البحث الفوري
+        function handleSearch(e) {
+            searchQuery = e.target.value;
+            renderArticles();
+        }
+        searchInput.addEventListener('input', handleSearch);
+        mobileSearchInput.addEventListener('input', handleSearch);
+
+        function resetFilters() {
+            currentCategory = 'all';
+            searchQuery = '';
+            searchInput.value = '';
+            mobileSearchInput.value = '';
+            filterBtns[0].click();
+        }
+
+        // 4. نافذة قراءة المقال والتعليقات (Article Reader Modal)
+        function openArticleModal(id) {
+            const article = articles.find(a => a.id === id);
+            if (!article) return;
+
+            activeArticleId = id;
+            document.getElementById('modal-category').textContent = article.category;
+            document.getElementById('modal-title').textContent = article.title;
+            document.getElementById('modal-author').textContent = article.author;
+            document.getElementById('modal-date').textContent = article.date;
+            document.getElementById('modal-read-time').textContent = article.readTime;
+
+            const modalBody = document.getElementById('modal-body');
+            modalBody.style.fontSize = `${currentFontSize}px`;
+            modalBody.innerHTML = article.content.map(paragraph => `<p>${paragraph}</p>`).join('');
+
+            renderComments(article);
+
+            const modal = document.getElementById('reader-modal');
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeArticleModal() {
+            document.getElementById('reader-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+            activeArticleId = null;
+        }
+
+        function adjustFontSize(delta) {
+            currentFontSize = Math.min(22, Math.max(14, currentFontSize + delta));
+            document.getElementById('modal-body').style.fontSize = `${currentFontSize}px`;
+        }
+
+        // نسخ اقتباس المقال باستخدام document.execCommand('copy') المتوافق مع بيئات iFrame
+        function copyCitation() {
+            const article = articles.find(a => a.id === activeArticleId);
+            if (!article) return;
+
+            const citationText = `${article.author}، "${article.title}"، منبر المواطنة والحداثة، ${article.date}.`;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = citationText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('تم نسخ صيغة الاقتباس الأكاديمي للمقال');
+            } catch (err) {
+                showToast('تعذر النسخ التلقائي');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // عرض وإضافة التعليقات
+        function renderComments(article) {
+            const list = document.getElementById('comments-list');
+            if (!article.comments || article.comments.length === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-400 italic">لا توجد مداخلات بعد. كن أول من يشارك برأيه حول هذا المقال.</p>`;
+                return;
+            }
+
+            list.innerHTML = article.comments.map(c => `
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-bold text-slate-800 dark:text-slate-200">${c.author}</span>
+                        <span class="text-[11px] text-slate-400">${c.date}</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${c.text}</p>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('comment-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!activeArticleId) return;
+
+            const authorInput = document.getElementById('comment-author');
+            const textInput = document.getElementById('comment-text');
+            const article = articles.find(a => a.id === activeArticleId);
+
+            if (article && authorInput.value.trim() && textInput.value.trim()) {
+                article.comments.unshift({
+                    author: authorInput.value.trim(),
+                    date: 'الآن',
+                    text: textInput.value.trim()
+                });
+                renderComments(article);
+                authorInput.value = '';
+                textInput.value = '';
+                showToast('تمت إضافة مداخلتك الفكرية بنجاح');
+            }
+        });
+
+        // 5. لوحة تحكم الكاتب ونشر مقال جديد (Editor Modal)
+        function openEditorModal() {
+            document.getElementById('editor-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeEditorModal() {
+            document.getElementById('editor-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('new-article-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const title = document.getElementById('art-title').value.trim();
+            const category = document.getElementById('art-category').value;
+            const author = document.getElementById('art-author').value.trim();
+            const summary = document.getElementById('art-summary').value.trim();
+            const rawContent = document.getElementById('art-content').value.trim();
+
+            const paragraphs = rawContent.split('\n').map(p => p.trim()).filter(p => p.length > 0);
+            const wordCount = rawContent.split(/\s+/).length;
+            const readMinutes = Math.max(2, Math.ceil(wordCount / 150));
+
+            const newArticle = {
+                id: Date.now(),
+                title,
+                category,
+                author,
+                date: '14 كانون الأول 2026',
+                readTime: `${readMinutes} دقائق قراءة`,
+                summary,
+                content: paragraphs,
+                comments: []
+            };
+
+            articles.unshift(newArticle);
+            renderArticles();
+            closeEditorModal();
+            e.target.reset();
+            showToast('تم نشر المقال الجديد في المنصة بنجاح');
+            
+            // التمرير السلس إلى قسم المقالات لرؤية المقال المنشور
+            document.getElementById('articles-section').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // 6. قائمة الجوال والنشرة البريدية
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
+        document.getElementById('newsletter-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            e.target.reset();
+            showToast('شكراً لاشتراكك في النشرة الفكرية لمنبر المواطنة والحداثة');
+        });
+
+        // إغلاق النوافذ المنبثقة عند الضغط على زر Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeArticleModal();
+                closeEditorModal();
+            }
+        });
+
+        // التشغيل الأولي عند تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            renderArticles();
+        });
+    </script>
+</body>
+</html>
