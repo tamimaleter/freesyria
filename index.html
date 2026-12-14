@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منبر المواطنة والحداثة | Civic & Modernity Forum</title>
+    
+    <!-- تحميل خطوط جوجل للعربية (Amiri & IBM Plex Sans Arabic) وللإنجليزية والألمانية (Playfair Display & Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- إعدادات Tailwind المخصصة للألوان والخطوط والوضع الليلي -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sansAr: ['"IBM Plex Sans Arabic"', 'sans-serif'],
+                        serifAr: ['"Amiri"', 'serif'],
+                        sansLat: ['"Inter"', 'sans-serif'],
+                        serifLat: ['"Playfair Display"', 'serif'],
+                    },
+                    colors: {
+                        paper: {
+                            light: '#FAF9F6',
+                            card: '#FFFFFF',
+                            dark: '#0F172A',
+                            darkCard: '#1E293B'
+                        },
+                        civic: {
+                            navy: '#1E3A5F',
+                            navyLight: '#2B548A',
+                            gold: '#B48A3E',
+                            goldLight: '#D4AF37',
+                            olive: '#3D5A45'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ضبط الخطوط تلقائياً حسب اتجاه اللغة */
+        html[lang="ar"] body { font-family: "IBM Plex Sans Arabic", sans-serif; }
+        html[lang="ar"] .font-editorial { font-family: "Amiri", serif; }
+        
+        html[lang="en"] body, html[lang="de"] body { font-family: "Inter", sans-serif; }
+        html[lang="en"] .font-editorial, html[lang="de"] .font-editorial { font-family: "Playfair Display", serif; }
+    </style>
+</head>
+<body class="bg-paper-light text-slate-800 dark:bg-paper-dark dark:text-slate-100 antialiased transition-colors duration-300 selection:bg-civic-gold/20 selection:text-civic-navy dark:selection:text-civic-goldLight">
+
+    <!-- إشعار تفاعلي عائم (Toast Notification) بديل لـ alert() -->
+    <div id="toast-container" class="fixed bottom-6 ltr:right-6 rtl:left-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- الشريط العلوي للتنقل (Navbar) -->
+    <header class="sticky top-0 z-40 bg-paper-light/95 dark:bg-paper-dark/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20 gap-3">
+                
+                <!-- الشعار وهوية المدونة -->
+                <a href="#" class="flex items-center gap-3 group shrink-0">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-civic-navy dark:bg-civic-gold flex items-center justify-center text-white dark:text-slate-900 shadow-sm group-hover:scale-105 transition-transform">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m-7-4h14M5 7l7-4 7 4M5 7l-2 6h4l-2-6zm14 0l-2 6h4l-2-6z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span id="nav-brand-title" class="block font-editorial text-lg sm:text-xl font-bold text-civic-navy dark:text-white leading-tight">منبر المواطنة والحداثة</span>
+                        <span id="nav-brand-subtitle" class="block text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">نحو دولة مدنية ديمقراطية في سوريا</span>
+                    </div>
+                </a>
+
+                <!-- روابط التنقل الرئيسية (سطح المكتب) -->
+                <nav class="hidden xl:flex items-center gap-5 text-sm font-medium text-slate-600 dark:text-slate-300">
+                    <a href="#hero" data-i18n="navHome" class="hover:text-civic-navy dark:hover:text-civic-goldLight transition-colors">الرئيسية</a>
+                    <a href="#comparison-section" data-i18n="navComparison" class="hover:text-civic-navy dark:hover:text-civic-goldLight transition-colors font-semibold text-civic-navy dark:text-civic-goldLight">تحليل المقارنات السياسية</a>
+                    <a href="#articles-section" data-i18n="navArticles" class="hover:text-civic-navy dark:hover:text-civic-goldLight transition-colors">المقالات والأبحاث</a>
+                    <a href="#charters-section" data-i18n="navCharters" class="hover:text-civic-navy dark:hover:text-civic-goldLight transition-colors">الشرعية الدولية</a>
+                    <a href="#manifesto-section" data-i18n="navAbout" class="hover:text-civic-navy dark:hover:text-civic-goldLight transition-colors">عن الكاتب والمنهج</a>
+                </nav>
+
+                <!-- أدوات التفاعل: مبدل اللغات، البحث، نشر مقال، الوضع الليلي، وقائمة الجوال -->
+                <div class="flex items-center gap-1.5 sm:gap-2.5">
+                    
+                    <!-- مبدل اللغات (AR / EN / DE) -->
+                    <div class="flex items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-1 shadow-xs" role="group" aria-label="Language Switcher">
+                        <button onclick="setLanguage('ar')" id="lang-btn-ar" class="lang-btn px-2 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer">عربي</button>
+                        <button onclick="setLanguage('en')" id="lang-btn-en" class="lang-btn px-2 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer">EN</button>
+                        <button onclick="setLanguage('de')" id="lang-btn-de" class="lang-btn px-2 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer">DE</button>
+                    </div>
+
+                    <!-- حقل البحث الفوري -->
+                    <div class="relative hidden lg:block w-48">
+                        <input type="text" id="search-input" placeholder="ابحث..." 
+                            class="w-full bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl py-2 ltr:pl-9 ltr:pr-3 rtl:pr-9 rtl:pl-3 text-xs focus:outline-none focus:border-civic-navy dark:focus:border-civic-gold transition-colors">
+                        <svg class="w-4 h-4 text-slate-400 absolute ltr:left-3 rtl:right-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </div>
+
+                    <!-- زر لوحة الكاتب (نشر مقال جديد) -->
+                    <button onclick="openEditorModal()" class="flex items-center gap-1.5 bg-civic-navy hover:bg-civic-navyLight dark:bg-civic-gold dark:hover:bg-civic-goldLight text-white dark:text-slate-900 font-medium text-xs px-3 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        <span class="hidden sm:inline" data-i18n="btnPublish">نشر مقال</span>
+                    </button>
+
+                    <!-- زر تبديل الوضع الليلي والنهاري -->
+                    <button id="theme-toggle" aria-label="Toggle Theme" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer">
+                        <svg id="sun-icon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                        </svg>
+                        <svg id="moon-icon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                        </svg>
+                    </button>
+
+                    <!-- زر قائمة الجوال -->
+                    <button id="mobile-menu-btn" aria-label="Menu" class="xl:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- قائمة التنقل المنسدلة للجوال -->
+            <div id="mobile-menu" class="hidden xl:hidden pb-4 pt-2 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                <div class="relative">
+                    <input type="text" id="mobile-search-input" placeholder="ابحث..." 
+                        class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl py-2 ltr:pl-9 ltr:pr-3 rtl:pr-9 rtl:pl-3 text-sm">
+                    <svg class="w-4 h-4 text-slate-400 absolute ltr:left-3 rtl:right-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+                <nav class="flex flex-col gap-2 text-sm font-medium">
+                    <a href="#hero" data-i18n="navHome" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">الرئيسية</a>
+                    <a href="#comparison-section" data-i18n="navComparison" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-civic-navy dark:text-civic-goldLight">تحليل المقارنات السياسية</a>
+                    <a href="#articles-section" data-i18n="navArticles" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">المقالات والأبحاث</a>
+                    <a href="#charters-section" data-i18n="navCharters" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">الشرعية الدولية</a>
+                    <a href="#manifesto-section" data-i18n="navAbout" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">عن الكاتب والمنهج</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- القسم الافتتاحي (Hero Section & Featured Editorial) -->
+    <section id="hero" class="relative overflow-hidden border-b border-slate-200/80 dark:border-slate-800 bg-gradient-to-b from-slate-100/70 to-paper-light dark:from-slate-900/90 dark:to-paper-dark py-12 sm:py-16 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                
+                <!-- البيان التأسيسي للمنصة -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-civic-navy/10 dark:bg-civic-gold/15 text-civic-navy dark:text-civic-goldLight text-xs font-semibold tracking-wide">
+                        <span class="w-2 h-2 rounded-full bg-civic-gold"></span>
+                        <span data-i18n="heroBadge">منصة فكرية مستقلة • سوريا المستقبل</span>
+                    </div>
+                    
+                    <h1 id="hero-title" class="font-editorial text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white leading-snug">
+                        نحو عقد اجتماعي سوري حديث: <span class="text-civic-navy dark:text-civic-goldLight">المواطنة المتساوية</span>، سيادة القانون، وحياد الدولة.
+                    </h1>
+                    
+                    <p data-i18n="heroDesc" class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+                        مساحة نقدية وتحليلية تسعى لتفكيك البنى التقليدية والسلطوية، وتأسيس خطاب سياسي مدني يستند إلى الحداثة، فصل الدين عن مؤسسات الدولة والتشريع، والمرجعية الكاملة للقرارات الأممية والمواثيق الدولية لحقوق الإنسان.
+                    </p>
+                    
+                    <div class="flex flex-wrap items-center gap-4 pt-2">
+                        <a href="#articles-section" data-i18n="heroCtaPrimary" class="px-6 py-3 rounded-xl bg-civic-navy hover:bg-civic-navyLight dark:bg-civic-gold dark:hover:bg-civic-goldLight text-white dark:text-slate-900 font-semibold text-sm shadow-sm transition-all">
+                            استكشف الأوراق والمقالات
+                        </a>
+                        <a href="#charters-section" data-i18n="heroCtaSecondary" class="px-6 py-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:border-civic-navy dark:hover:border-civic-gold text-slate-800 dark:text-slate-200 font-medium text-sm transition-all">
+                            المرجعيات والقرارات الدولية
+                        </a>
+                    </div>
+
+                    <!-- ركائز الخطاب -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-slate-200/80 dark:border-slate-800">
+                        <div>
+                            <span data-i18n="pillar1Title" class="block font-editorial text-lg sm:text-2xl font-bold text-civic-navy dark:text-civic-goldLight">المواطنة</span>
+                            <span data-i18n="pillar1Sub" class="text-xs text-slate-500 dark:text-slate-400">حقوق متساوية بلا تمييز</span>
+                        </div>
+                        <div>
+                            <span data-i18n="pillar2Title" class="block font-editorial text-lg sm:text-2xl font-bold text-civic-navy dark:text-civic-goldLight">العلمانية</span>
+                            <span data-i18n="pillar2Sub" class="text-xs text-slate-500 dark:text-slate-400">حياد الدولة وحرية الضمير</span>
+                        </div>
+                        <div>
+                            <span data-i18n="pillar3Title" class="block font-editorial text-lg sm:text-2xl font-bold text-civic-navy dark:text-civic-goldLight">الشرعية الدولية</span>
+                            <span data-i18n="pillar3Sub" class="text-xs text-slate-500 dark:text-slate-400">مرجعية القانون وحقوق الإنسان</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- بطاقة المقال الافتتاحي المميز (Featured Article) -->
+                <div class="lg:col-span-5">
+                    <article id="featured-article-card" class="bg-paper-card dark:bg-paper-darkCard rounded-2xl p-6 sm:p-8 border border-slate-200/90 dark:border-slate-700/80 shadow-lg relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-full h-1.5 bg-gradient-to-l from-civic-navy via-civic-gold to-civic-olive"></div>
+                        
+                        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-4">
+                            <span data-i18n="featuredBadge" class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-300 font-semibold">ملف العدد الرئيسي</span>
+                            <span id="featured-read-time">12 دقيقة قراءة</span>
+                        </div>
+                        
+                        <h2 id="featured-title" onclick="openArticleModal(1)" class="font-editorial text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-3 leading-snug group-hover:text-civic-navy dark:group-hover:text-civic-goldLight transition-colors cursor-pointer">
+                            القرار 2254 والعقد الاجتماعي: لماذا لا يمكن بناء دولة حديثة دون تحييد الفضاء العام؟
+                        </h2>
+                        
+                        <p id="featured-summary" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                            قراءة معمقة في العلاقة العضوية بين الانتقال السياسي وفق القرارات الأممية، وبين تأسيس دستور مدني حديث يضمن مساواة السوريين أمام القانون بمعزل عن الانتماءات الطائفية أو الدينية.
+                        </p>
+                        
+                        <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
+                            <div class="flex items-center gap-2.5">
+                                <div id="featured-initials" class="w-9 h-9 rounded-full bg-civic-navy/10 dark:bg-slate-700 flex items-center justify-center font-editorial font-bold text-civic-navy dark:text-civic-goldLight">
+                                    ت.1
+                                </div>
+                                <div>
+                                    <span id="featured-author" class="block text-xs font-semibold text-slate-800 dark:text-slate-200">أستاذ تميم 1</span>
+                                    <span data-i18n="authorRoleShort" class="block text-[11px] text-slate-400">باحث في القانون العام والفكر السياسي</span>
+                                </div>
+                            </div>
+                            
+                            <button onclick="openArticleModal(1)" class="inline-flex items-center gap-1 text-sm font-semibold text-civic-navy dark:text-civic-goldLight hover:underline cursor-pointer">
+                                <span data-i18n="readStudy">اقرأ الدراسة</span>
+                                <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </article>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- قسم المقارنة السياسية والحقوقية الشاملة (Political & Rights Comparison) -->
+    <!-- ===================================================================== -->
+    <section id="comparison-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-b border-slate-200/80 dark:border-slate-800">
+        <!-- عنوان القسم والمدخل التحليلي -->
+        <div class="max-w-4xl mb-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 text-red-700 dark:text-red-300 text-xs font-bold mb-3">
+                <span data-i18n="compBadge">ملف تحليلي وحقوقي مقارن</span>
+            </div>
+            <h2 data-i18n="compTitle" class="font-editorial text-2xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-4 leading-snug">
+                وجهان للاستبداد في سوريا: قراءة حقوقية مقارنة بين نظام الأسد وسلطة هيئة تحرير الشام / الجولاني
+            </h2>
+            <p data-i18n="compIntro" class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                انطلاقاً من معايير القانون الدولي لحقوق الإنسان والقرارات الأممية، يرفض التيار المدني الديمقراطي المفاضلة بين أشكال الاستبداد؛ فكلا النموذجين القائمين على الأرض يمثلان نقيضاً لمفهوم الدولة الحديثة، ويشتركان في احتكار السلطة، قمع الحريات، وارتكاب انتهاكات جسيمة موثقة أممياً في سبيل البقاء في الحكم، مما يجعل الدولة المدنية الديمقراطية العلمانية البديل الوحيد القابل للحياة.
+            </p>
+        </div>
+
+        <!-- أزرار التبديل التفاعلية لاستعراض المحاور التفصيلية -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div class="flex flex-wrap gap-2" id="comp-filter-group">
+                <button onclick="filterComparisonRows('all', this)" data-i18n="compTabAll" class="comp-tab active px-4 py-2 rounded-xl text-xs font-semibold bg-civic-navy text-white dark:bg-civic-gold dark:text-slate-900 transition-all cursor-pointer">
+                    جميع محاور المقارنة (6)
+                </button>
+                <button onclick="filterComparisonRows('rights', this)" data-i18n="compTabRights" class="comp-tab px-4 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-civic-navy transition-all cursor-pointer">
+                    الانتهاكات وحقوق الإنسان
+                </button>
+                <button onclick="filterComparisonRows('governance', this)" data-i18n="compTabGov" class="comp-tab px-4 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-civic-navy transition-all cursor-pointer">
+                    السلطة والتعددية والدين
+                </button>
+                <button onclick="filterComparisonRows('international', this)" data-i18n="compTabIntl" class="comp-tab px-4 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-civic-navy transition-all cursor-pointer">
+                    الشرعية الدولية والقرار 2254
+                </button>
+            </div>
+
+            <button onclick="openArticleModal(7)" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-civic-navy/10 dark:bg-civic-gold/15 text-civic-navy dark:text-civic-goldLight text-xs font-bold hover:bg-civic-navy/20 transition-colors cursor-pointer">
+                <span data-i18n="compReadFull">اقرأ الدراسة الكاملة الموثقة بالتقارير الدولية</span>
+                <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- جدول المقارنة التحليلي المتجاوب (يتم بناؤه ديناميكياً حسب اللغة) -->
+        <div id="comparison-table-container" class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700/90 shadow-sm bg-paper-card dark:bg-paper-darkCard">
+            <!-- يملأ عبر JavaScript -->
+        </div>
+
+        <!-- بطاقة الخلاصة التحليلية الموحدة -->
+        <div class="mt-6 p-6 rounded-2xl bg-slate-100/90 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div class="space-y-1">
+                <h4 data-i18n="compSummaryTitle" class="font-editorial text-lg font-bold text-civic-navy dark:text-civic-goldLight">الخلاصة السياسية والحقوقية: لا شرعية للاستبداد أياً كان شعاره</h4>
+                <p data-i18n="compSummaryText" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    إن القاسم المشترك بين الاستبداد الأمني (نظام الأسد) والاستبداد الأيديولوجي الفصائلي (سلطة الجولاني) هو مصادرة إرادة السوريين وتحويلهم من مواطنين أحرار إلى رعايا خاضعين للقمع. الخلاص الحقيقي يكمن في تفكيك كلتا المنظومتين وبناء دولة مدنية ديمقراطية تحتكم للقانون والشرعية الدولية.
+                </p>
+            </div>
+            <button onclick="openArticleModal(7)" data-i18n="compSummaryBtn" class="shrink-0 px-5 py-2.5 rounded-xl bg-civic-navy hover:bg-civic-navyLight dark:bg-civic-gold dark:hover:bg-civic-goldLight text-white dark:text-slate-900 font-bold text-xs shadow-sm transition-colors cursor-pointer">
+                قراءة الورقة البحثية كاملة
+            </button>
+        </div>
+    </section>
+
+    <!-- قسم المقالات والتحليلات الفكرية (Articles Feed & Filtering) -->
+    <main id="articles-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        
+        <!-- رأس القسم وأزرار التصفية -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div>
+                <h2 data-i18n="articlesTitle" class="font-editorial text-3xl font-bold text-slate-900 dark:text-white mb-2">المقالات والأوراق البحثية</h2>
+                <p data-i18n="articlesSubtitle" class="text-sm text-slate-600 dark:text-slate-400">دراسات ومقالات نقدية في الفكر المدني، القانون الدستوري، والشرعية الدولية.</p>
+            </div>
+            
+            <!-- أزرار التصفية حسب التصنيف -->
+            <div id="category-filters" class="flex flex-wrap gap-2">
+                <!-- تملأ ديناميكياً حسب اللغة -->
+            </div>
+        </div>
+
+        <!-- شبكة عرض المقالات -->
+        <div id="articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            <!-- يتم توليد بطاقات المقالات ديناميكياً عبر JavaScript -->
+        </div>
+
+        <!-- رسالة في حال عدم وجود نتائج للبحث -->
+        <div id="no-results" class="hidden text-center py-16 bg-white dark:bg-slate-800/50 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+            <p data-i18n="noResultsText" class="font-editorial text-xl text-slate-600 dark:text-slate-300 mb-2">لم يتم العثور على مقالات تطابق بحثك.</p>
+            <button onclick="resetFilters()" data-i18n="resetFiltersBtn" class="text-sm text-civic-navy dark:text-civic-goldLight font-semibold underline cursor-pointer">إعادة عرض جميع المقالات</button>
+        </div>
+    </main>
+
+    <!-- ركن الوثائق والمرجعيات الدولية (International Charters & Resolutions Reference) -->
+    <section id="charters-section" class="bg-slate-100/80 dark:bg-slate-900/70 border-y border-slate-200/80 dark:border-slate-800 py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mb-10">
+                <span data-i18n="chartersEyebrow" class="text-xs font-bold uppercase tracking-wider text-civic-olive dark:text-emerald-400">المرجعية القانونية والأممية</span>
+                <h2 data-i18n="chartersTitle" class="font-editorial text-3xl font-bold text-slate-900 dark:text-white mt-1 mb-3">ركن المواثيق والقرارات الدولية</h2>
+                <p data-i18n="chartersSubtitle" class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                    نؤمن بأن الشرعية الدولية ومنظومة حقوق الإنسان تمثلان الضمانة الأساسية لانتقال سوريا نحو دولة قانون حديثة تحمي الفرد وتصون كرامته بمعزل عن أي وصاية أيديولوجية.
+                </p>
+            </div>
+
+            <!-- بطاقات الوثائق التفاعلية (تملأ ديناميكياً حسب اللغة) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="charters-grid">
+            </div>
+        </div>
+    </section>
+
+    <!-- قسم عن الكاتب والمنهج الفكري (About & Manifesto) -->
+    <section id="manifesto-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="bg-paper-card dark:bg-paper-darkCard rounded-3xl p-8 sm:p-12 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                
+                <!-- بطاقة تعريف الكاتب -->
+                <div class="lg:col-span-4 flex flex-col items-center text-center p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                    <div id="about-initials" class="w-24 h-24 rounded-2xl bg-gradient-to-br from-civic-navy to-civic-olive flex items-center justify-center text-white font-editorial text-3xl font-bold shadow-md mb-4">
+                        ت.1
+                    </div>
+                    <h3 id="about-author-name" class="font-editorial text-2xl font-bold text-slate-900 dark:text-white">أستاذ تميم 1</h3>
+                    <p data-i18n="aboutAuthorRole" class="text-xs text-civic-navy dark:text-civic-goldLight font-medium mt-1 mb-4">باحث في القانون الدستوري والفكر السياسي الحديث</p>
+                    <p data-i18n="aboutAuthorBio" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        مهتم بقضايا الانتقال الديمقراطي في سوريا، تحديث المنظومات القانونية، وتوطين مفاهيم العلمانية والمواطنة وحقوق الإنسان في الفضاء العام.
+                    </p>
+                    <div class="flex items-center gap-3">
+                        <a href="#footer" aria-label="X" class="p-2.5 rounded-xl bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-civic-navy dark:hover:text-civic-goldLight border border-slate-200 dark:border-slate-600 transition-colors">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                        </a>
+                        <a href="#footer" aria-label="LinkedIn" class="p-2.5 rounded-xl bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-civic-navy dark:hover:text-civic-goldLight border border-slate-200 dark:border-slate-600 transition-colors">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                        </a>
+                        <a href="#footer" aria-label="Email" class="p-2.5 rounded-xl bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-civic-navy dark:hover:text-civic-goldLight border border-slate-200 dark:border-slate-600 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- المرتكزات الفكرية (المانيفستو) -->
+                <div class="lg:col-span-8 space-y-5">
+                    <h2 data-i18n="manifestoTitle" class="font-editorial text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">المرتكزات الفكرية للمدونة</h2>
+                    <p data-i18n="manifestoIntro" class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                        تنطلق هذه المدونة من قناعة راسخة بأن مأساة سوريا المعاصرة ليست أزمة سلطة فحسب، بل هي أزمة بنية دولة وعقد اجتماعي. وللخروج من دوائر الاستبداد والانقسام الهوياتي، نتبنى أربعة مبادئ تأسيسية غير قابلة للمساومة:
+                    </p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2" id="manifesto-pillars">
+                        <!-- تملأ ديناميكياً حسب اللغة -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- تذييل الصفحة (Footer) -->
+    <footer id="footer" class="bg-slate-900 text-slate-300 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-slate-800">
+                
+                <div class="md:col-span-5 space-y-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-civic-gold flex items-center justify-center text-slate-900 font-bold">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m-7-4h14M5 7l7-4 7 4"/>
+                            </svg>
+                        </div>
+                        <span id="footer-brand" class="font-editorial text-xl font-bold text-white">منبر المواطنة والحداثة</span>
+                    </div>
+                    <p data-i18n="footerDesc" class="text-xs text-slate-400 leading-relaxed max-w-sm">
+                        منصة فكرية مستقلة تُعنى بنشر ثقافة الدولة المدنية الديمقراطية، سيادة القانون، وحقوق الإنسان في سوريا والمنطقة.
+                    </p>
+                </div>
+
+                <div class="md:col-span-3 space-y-2">
+                    <h4 data-i18n="footerLinksTitle" class="text-sm font-bold text-white mb-3">أقسام المنصة</h4>
+                    <ul class="space-y-2 text-xs text-slate-400">
+                        <li><a href="#hero" data-i18n="navHome" class="hover:text-civic-goldLight transition-colors">الرئيسية</a></li>
+                        <li><a href="#comparison-section" data-i18n="navComparison" class="hover:text-civic-goldLight transition-colors">تحليل المقارنات السياسية</a></li>
+                        <li><a href="#articles-section" data-i18n="navArticles" class="hover:text-civic-goldLight transition-colors">المقالات والأبحاث</a></li>
+                        <li><a href="#charters-section" data-i18n="navCharters" class="hover:text-civic-goldLight transition-colors">الشرعية الدولية</a></li>
+                        <li><a href="#manifesto-section" data-i18n="navAbout" class="hover:text-civic-goldLight transition-colors">عن الكاتب والمنهج</a></li>
+                    </ul>
+                </div>
+
+                <div class="md:col-span-4 space-y-3">
+                    <h4 data-i18n="newsletterTitle" class="text-sm font-bold text-white">النشرة الفكرية الأسبوعية</h4>
+                    <p data-i18n="newsletterDesc" class="text-xs text-slate-400">اشترك لتصلك أحدث الأوراق البحثية والتحليلات القانونية مباشرة إلى بريدك.</p>
+                    <form id="newsletter-form" class="flex gap-2">
+                        <input type="email" id="newsletter-email" required placeholder="أدخل بريدك الإلكتروني..." 
+                            class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-civic-gold">
+                        <button type="submit" data-i18n="newsletterBtn" class="px-4 py-2 rounded-xl bg-civic-gold hover:bg-civic-goldLight text-slate-900 font-bold text-xs transition-colors cursor-pointer">
+                            اشتراك
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+            
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
+                <p data-i18n="footerCopy">© 2026 منبر المواطنة والحداثة. جميع الحقوق الفكرية محفوظة.</p>
+                <p data-i18n="footerMotto">مبني على قيم الحرية، المساواة، والشرعية الدولية.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- نافذة قراءة المقال الكامل والتعليقات (Article Reader Modal) -->
+    <!-- ===================================================================== -->
+    <div id="reader-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+        <div class="max-w-4xl mx-auto bg-paper-card dark:bg-paper-darkCard rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden my-4">
+            
+            <!-- شريط أدوات القارئ العلوي -->
+            <div class="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-paper-card/95 dark:bg-paper-darkCard/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-2">
+                    <span id="modal-category" class="px-3 py-1 rounded-lg bg-civic-navy/10 dark:bg-civic-gold/15 text-civic-navy dark:text-civic-goldLight text-xs font-semibold"></span>
+                </div>
+                
+                <!-- أدوات التحكم بحجم الخط والنسخ والإغلاق -->
+                <div class="flex items-center gap-2">
+                    <button onclick="adjustFontSize(-1)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">A-</button>
+                    <button onclick="adjustFontSize(1)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">A+</button>
+                    <button onclick="copyCitation()" class="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        <span data-i18n="copyCitationBtn" class="hidden sm:inline">نسخ الاقتباس</span>
+                    </button>
+                    <button onclick="closeArticleModal()" aria-label="Close" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-red-500 hover:text-white transition-colors cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- محتوى المقال -->
+            <div class="p-6 sm:p-10">
+                <h1 id="modal-title" class="font-editorial text-2xl sm:text-4xl font-bold text-slate-900 dark:text-white leading-snug mb-4"></h1>
+                
+                <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400 pb-6 mb-6 border-b border-slate-200 dark:border-slate-800">
+                    <span id="modal-author" class="font-semibold text-slate-700 dark:text-slate-200"></span>
+                    <span>•</span>
+                    <span id="modal-date"></span>
+                    <span>•</span>
+                    <span id="modal-read-time"></span>
+                </div>
+
+                <!-- نص المقال القابل للتحكم بحجم خطه -->
+                <div id="modal-body" class="space-y-5 text-slate-700 dark:text-slate-200 leading-loose text-base transition-all">
+                </div>
+
+                <!-- قسم التعليقات والنقاش المدني -->
+                <div class="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800">
+                    <h3 data-i18n="commentsTitle" class="font-editorial text-2xl font-bold text-slate-900 dark:text-white mb-2">مساحة الحوار والنقد المدني</h3>
+                    <p data-i18n="commentsSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mb-6">نرحب بالآراء والمداخلات الرصينة التي تثري النقاش حول الدولة المدنية وحقوق الإنسان.</p>
+
+                    <!-- نموذج إضافة تعليق -->
+                    <form id="comment-form" class="bg-slate-50 dark:bg-slate-800/60 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 mb-8 space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label data-i18n="commentNameLabel" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">الاسم أو الصفة</label>
+                                <input type="text" id="comment-author" required 
+                                    class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-civic-navy dark:focus:border-civic-gold">
+                            </div>
+                        </div>
+                        <div>
+                            <label data-i18n="commentBodyLabel" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">المداخلة الفكرية</label>
+                            <textarea id="comment-text" rows="3" required 
+                                class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-civic-navy dark:focus:border-civic-gold"></textarea>
+                        </div>
+                        <button type="submit" data-i18n="commentSubmitBtn" class="px-5 py-2.5 rounded-xl bg-civic-navy hover:bg-civic-navyLight dark:bg-civic-gold dark:hover:bg-civic-goldLight text-white dark:text-slate-900 font-semibold text-xs transition-colors cursor-pointer">
+                            نشر التعليق
+                        </button>
+                    </form>
+
+                    <!-- قائمة التعليقات -->
+                    <div id="comments-list" class="space-y-4">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- نافذة لوحة تحكم الكاتب (نشر مقال جديد) (Author Editor Modal) -->
+    <!-- ===================================================================== -->
+    <div id="editor-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm overflow-y-auto p-4 flex items-center justify-center">
+        <div class="max-w-2xl w-full bg-paper-card dark:bg-paper-darkCard rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 p-6 sm:p-8">
+            <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-200 dark:border-slate-800">
+                <div>
+                    <h3 data-i18n="editorTitle" class="font-editorial text-2xl font-bold text-slate-900 dark:text-white">لوحة تحرير ونشر مقال جديد</h3>
+                    <p data-i18n="editorSubtitle" class="text-xs text-slate-500 dark:text-slate-400">أضف ورقة بحثية أو مقالاً جديداً ليظهر مباشرة في المدونة.</p>
+                </div>
+                <button onclick="closeEditorModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-red-500 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <form id="new-article-form" class="space-y-4">
+                <div>
+                    <label data-i18n="edFieldTitle" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">عنوان المقال</label>
+                    <input type="text" id="art-title" required 
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-civic-navy dark:focus:border-civic-gold">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label data-i18n="edFieldCategory" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">التصنيف الفكري</label>
+                        <select id="art-category" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-civic-navy dark:focus:border-civic-gold">
+                            <option value="secular" data-i18n="catSecular">الدولة المدنية والعلمانية</option>
+                            <option value="intl" data-i18n="catIntl">الشرعية الدولية والقرارات الأممية</option>
+                            <option value="rights" data-i18n="catRights">حقوق الإنسان والحريات</option>
+                            <option value="modernity" data-i18n="catModernity">الحداثة والإصلاح القانوني</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label data-i18n="edFieldAuthor" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">اسم الكاتب</label>
+                        <input type="text" id="art-author" value="أستاذ تميم 1" required 
+                            class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-civic-navy dark:focus:border-civic-gold">
+                    </div>
+                </div>
+
+                <div>
+                    <label data-i18n="edFieldSummary" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">ملخص تنفيذي (يظهر في البطاقة)</label>
+                    <textarea id="art-summary" rows="2" required 
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-civic-navy dark:focus:border-civic-gold"></textarea>
+                </div>
+
+                <div>
+                    <label data-i18n="edFieldContent" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">نص المقال الكامل</label>
+                    <textarea id="art-content" rows="6" required 
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-civic-navy dark:focus:border-civic-gold"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+                    <button type="button" onclick="closeEditorModal()" data-i18n="edCancelBtn" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">إلغاء</button>
+                    <button type="submit" data-i18n="edSubmitBtn" class="px-6 py-2.5 rounded-xl bg-civic-navy hover:bg-civic-navyLight dark:bg-civic-gold dark:hover:bg-civic-goldLight text-white dark:text-slate-900 font-bold text-xs shadow-sm cursor-pointer">نشر المقال الآن</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- البرمجة التفاعلية والترجمة الثلاثية (JavaScript i18n Engine) -->
+    <!-- ===================================================================== -->
+    <script>
+        // قاموس الترجمات الشامل (العربية، الإنجليزية، الألمانية)
+        const translations = {
+            ar: {
+                dir: 'rtl',
+                pageTitle: 'منبر المواطنة والحداثة | مدونة فكرية وسياسية للشأن السوري',
+                brandTitle: 'منبر المواطنة والحداثة',
+                brandSubtitle: 'نحو دولة مدنية ديمقراطية في سوريا',
+                navHome: 'الرئيسية',
+                navComparison: 'تحليل المقارنات السياسية',
+                navArticles: 'المقالات والأبحاث',
+                navCharters: 'الشرعية الدولية',
+                navAbout: 'عن الكاتب والمنهج',
+                searchPlaceholder: 'ابحث في المقالات والمفاهيم...',
+                btnPublish: 'نشر مقال',
+                heroBadge: 'منصة فكرية مستقلة • سوريا المستقبل',
+                heroTitleHTML: 'نحو عقد اجتماعي سوري حديث: <span class="text-civic-navy dark:text-civic-goldLight">المواطنة المتساوية</span>، سيادة القانون، وحياد الدولة.',
+                heroDesc: 'مساحة نقدية وتحليلية تسعى لتفكيك البنى التقليدية والسلطوية، وتأسيس خطاب سياسي مدني يستند إلى الحداثة، فصل الدين عن مؤسسات الدولة والتشريع، والمرجعية الكاملة للقرارات الأممية والمواثيق الدولية لحقوق الإنسان.',
+                heroCtaPrimary: 'استكشف الأوراق والمقالات',
+                heroCtaSecondary: 'المرجعيات والقرارات الدولية',
+                pillar1Title: 'المواطنة',
+                pillar1Sub: 'حقوق متساوية بلا تمييز',
+                pillar2Title: 'العلمانية',
+                pillar2Sub: 'حياد الدولة وحرية الضمير',
+                pillar3Title: 'الشرعية الدولية',
+                pillar3Sub: 'مرجعية القانون وحقوق الإنسان',
+                featuredBadge: 'ملف العدد الرئيسي',
+                authorRoleShort: 'باحث في القانون العام والفكر السياسي',
+                readStudy: 'اقرأ الدراسة',
+                readArticle: 'قراءة المقال',
+                // قسم المقارنة
+                compBadge: 'ملف تحليلي وحقوقي مقارن',
+                compTitle: 'وجهان للاستبداد في سوريا: قراءة حقوقية مقارنة بين نظام الأسد وسلطة هيئة تحرير الشام / الجولاني',
+                compIntro: 'انطلاقاً من معايير القانون الدولي لحقوق الإنسان والقرارات الأممية، يرفض التيار المدني الديمقراطي المفاضلة بين أشكال الاستبداد؛ فكلا النموذجين القائمين على الأرض يمثلان نقيضاً لمفهوم الدولة الحديثة، ويشتركان في احتكار السلطة، قمع الحريات، وارتكاب انتهاكات جسيمة موثقة أممياً في سبيل البقاء في الحكم، مما يجعل الدولة المدنية الديمقراطية العلمانية البديل الوحيد القابل للحياة.',
+                compTabAll: 'جميع محاور المقارنة (6)',
+                compTabRights: 'الانتهاكات وحقوق الإنسان',
+                compTabGov: 'السلطة والتعددية والدين',
+                compTabIntl: 'الشرعية الدولية والقرار 2254',
+                compReadFull: 'اقرأ الدراسة الكاملة الموثقة بالتقارير الدولية',
+                compColAxis: 'محور المقارنة',
+                compColAssad: 'نظام الأسد (الاستبداد الأمني الشمولي)',
+                compColJolani: 'سلطة الجولاني / هيئة تحرير الشام (الاستبداد الفصائلي الأيديولوجي)',
+                compColCivil: 'نموذج الدولة المدنية الديمقراطية (البديل المنشود)',
+                compSummaryTitle: 'الخلاصة السياسية والحقوقية: لا شرعية للاستبداد أياً كان شعاره',
+                compSummaryText: 'إن القاسم المشترك بين الاستبداد الأمني (نظام الأسد) والاستبداد الأيديولوجي الفصائلي (سلطة الجولاني) هو مصادرة إرادة السوريين وتحويلهم من مواطنين أحرار إلى رعايا خاضعين للقمع. الخلاص الحقيقي يكمن في تفكيك كلتا المنظومتين وبناء دولة مدنية ديمقراطية تحتكم للقانون والشرعية الدولية.',
+                compSummaryBtn: 'قراءة الورقة البحثية كاملة',
+                // قسم المقالات
+                articlesTitle: 'المقالات والأوراق البحثية',
+                articlesSubtitle: 'دراسات ومقالات نقدية في الفكر المدني، القانون الدستوري، والشرعية الدولية.',
+                catAll: 'الكل',
+                catSecular: 'الدولة المدنية والعلمانية',
+                catIntl: 'الشرعية الدولية والقرارات الأممية',
+                catRights: 'حقوق الإنسان والحريات',
+                catModernity: 'الحداثة والإصلاح القانوني',
+                noResultsText: 'لم يتم العثور على مقالات تطابق بحثك.',
+                resetFiltersBtn: 'إعادة عرض جميع المقالات',
+                // ركن المواثيق
+                chartersEyebrow: 'المرجعية القانونية والأممية',
+                chartersTitle: 'ركن المواثيق والقرارات الدولية',
+                chartersSubtitle: 'نؤمن بأن الشرعية الدولية ومنظومة حقوق الإنسان تمثلان الضمانة الأساسية لانتقال سوريا نحو دولة قانون حديثة تحمي الفرد وتصون كرامته بمعزل عن أي وصاية أيديولوجية.',
+                // عن الكاتب
+                aboutInitials: 'ت.1',
+                aboutAuthorName: 'أستاذ تميم 1',
+                aboutAuthorRole: 'باحث في القانون الدستوري والفكر السياسي الحديث',
+                aboutAuthorBio: 'مهتم بقضايا الانتقال الديمقراطي في سوريا، تحديث المنظومات القانونية، وتوطين مفاهيم العلمانية والمواطنة وحقوق الإنسان في الفضاء العام.',
+                manifestoTitle: 'المرتكزات الفكرية للمدونة',
+                manifestoIntro: 'تنطلق هذه المدونة من قناعة راسخة بأن مأساة سوريا المعاصرة ليست أزمة سلطة فحسب، بل هي أزمة بنية دولة وعقد اجتماعي. وللخروج من دوائر الاستبداد والانقسام الهوياتي، نتبنى أربعة مبادئ تأسيسية غير قابلة للمساومة:',
+                // التذييل
+                footerDesc: 'منصة فكرية مستقلة تُعنى بنشر ثقافة الدولة المدنية الديمقراطية، سيادة القانون، وحقوق الإنسان في سوريا والمنطقة.',
+                footerLinksTitle: 'أقسام المنصة',
+                newsletterTitle: 'النشرة الفكرية الأسبوعية',
+                newsletterDesc: 'اشترك لتصلك أحدث الأوراق البحثية والتحليلات القانونية مباشرة إلى بريدك.',
+                newsletterPlaceholder: 'أدخل بريدك الإلكتروني...',
+                newsletterBtn: 'اشتراك',
+                footerCopy: '© 2026 منبر المواطنة والحداثة. جميع الحقوق الفكرية محفوظة.',
+                footerMotto: 'مبني على قيم الحرية، المساواة، والشرعية الدولية.',
+                // النوافذ
+                copyCitationBtn: 'نسخ الاقتباس',
+                commentsTitle: 'مساحة الحوار والنقد المدني',
+                commentsSubtitle: 'نرحب بالآراء والمداخلات الرصينة التي تثري النقاش حول الدولة المدنية وحقوق الإنسان.',
+                commentNameLabel: 'الاسم أو الصفة',
+                commentBodyLabel: 'المداخلة الفكرية',
+                commentSubmitBtn: 'نشر التعليق',
+                noCommentsText: 'لا توجد مداخلات بعد. كن أول من يشارك برأيه حول هذا المقال.',
+                editorTitle: 'لوحة تحرير ونشر مقال جديد',
+                editorSubtitle: 'أضف ورقة بحثية أو مقالاً جديداً ليظهر مباشرة في المدونة.',
+                edFieldTitle: 'عنوان المقال',
+                edFieldCategory: 'التصنيف الفكري',
+                edFieldAuthor: 'اسم الكاتب',
+                edFieldSummary: 'ملخص تنفيذي (يظهر في البطاقة)',
+                edFieldContent: 'نص المقال الكامل (افصل بين الفقرات بسطر جديد)',
+                edCancelBtn: 'إلغاء',
+                edSubmitBtn: 'نشر المقال الآن',
+                defaultAuthorInput: 'أستاذ تميم 1',
+                toastThemeDark: 'تم تفعيل الوضع الليلي المريح للقراءة',
+                toastThemeLight: 'تم تفعيل الوضع النهاري',
+                toastCopied: 'تم نسخ صيغة الاقتباس الأكاديمي للمقال',
+                toastCommentAdded: 'تمت إضافة مداخلتك الفكرية بنجاح',
+                toastArticlePublished: 'تم نشر المقال الجديد في المنصة بنجاح',
+                toastNewsletter: 'شكراً لاشتراكك في النشرة الفكرية لمنبر المواطنة والحداثة',
+                toastLangChanged: 'تم تحويل لغة الموقع إلى العربية',
+                nowLabel: 'الآن'
+            },
+            en: {
+                dir: 'ltr',
+                pageTitle: 'Civic & Modernity Forum | Political & Civil Blog on Syria',
+                brandTitle: 'Civic & Modernity Forum',
+                brandSubtitle: 'Toward a Democratic Civil State in Syria',
+                navHome: 'Home',
+                navComparison: 'Political Comparison',
+                navArticles: 'Articles & Research',
+                navCharters: 'International Legitimacy',
+                navAbout: 'About & Manifesto',
+                searchPlaceholder: 'Search articles & concepts...',
+                btnPublish: 'Publish',
+                heroBadge: 'Independent Think Tank • Future Syria',
+                heroTitleHTML: 'Toward a Modern Syrian Social Contract: <span class="text-civic-navy dark:text-civic-goldLight">Equal Citizenship</span>, Rule of Law, and State Neutrality.',
+                heroDesc: 'A critical and analytical space dedicated to dismantling authoritarian and traditionalist structures, establishing a civil political discourse grounded in modernity, separation of religion from state institutions and legislation, and full adherence to UN resolutions and international human rights charters.',
+                heroCtaPrimary: 'Explore Papers & Articles',
+                heroCtaSecondary: 'UN Resolutions & Charters',
+                pillar1Title: 'Citizenship',
+                pillar1Sub: 'Equal rights without discrimination',
+                pillar2Title: 'Secularism',
+                pillar2Sub: 'State neutrality & freedom of conscience',
+                pillar3Title: 'Intl. Legitimacy',
+                pillar3Sub: 'Rule of law & human rights primacy',
+                featuredBadge: 'Cover Feature',
+                authorRoleShort: 'Researcher in Public Law & Political Thought',
+                readStudy: 'Read Study',
+                readArticle: 'Read Article',
+                // Comparison Section
+                compBadge: 'Comparative Human Rights & Political Dossier',
+                compTitle: 'Two Faces of Tyranny in Syria: A Rights-Based Comparison Between the Assad Regime and Al-Jolani / HTS Authority',
+                compIntro: 'Grounded in international human rights law and UN resolutions, the democratic civil current rejects choosing between forms of tyranny. Both de facto authorities on the ground represent the antithesis of a modern state, sharing a monopoly on power, suppression of freedoms, and documented mass atrocities committed solely to remain in power—making a secular, democratic civil state the only viable alternative.',
+                compTabAll: 'All Comparison Axes (6)',
+                compTabRights: 'Atrocities & Human Rights',
+                compTabGov: 'Power, Pluralism & Religion',
+                compTabIntl: 'Intl. Legitimacy & UNSCR 2254',
+                compReadFull: 'Read Full UN-Documented Research Paper',
+                compColAxis: 'Comparison Axis',
+                compColAssad: 'Assad Regime (Totalitarian Security Authoritarianism)',
+                compColJolani: 'Al-Jolani / HTS Authority (Factional Ideological Authoritarianism)',
+                compColCivil: 'Democratic Civil State Model (The Desired Alternative)',
+                compSummaryTitle: 'Political & Legal Conclusion: No Legitimacy for Tyranny Under Any Slogan',
+                compSummaryText: 'The common denominator between security authoritarianism (Assad regime) and factional ideological authoritarianism (Al-Jolani authority) is the confiscation of Syrians’ will, reducing free citizens to subjugated subjects. True salvation lies in dismantling both systems and building a democratic civil state governed by law and international legitimacy.',
+                compSummaryBtn: 'Read Full Research Paper',
+                // Articles Section
+                articlesTitle: 'Articles & Research Papers',
+                articlesSubtitle: 'Critical essays and studies on civil thought, constitutional law, and international legitimacy.',
+                catAll: 'All',
+                catSecular: 'Civil State & Secularism',
+                catIntl: 'International Legitimacy & UN',
+                catRights: 'Human Rights & Freedoms',
+                catModernity: 'Modernity & Legal Reform',
+                noResultsText: 'No articles found matching your search.',
+                resetFiltersBtn: 'Reset Filters',
+                // Charters Section
+                chartersEyebrow: 'Legal & UN Framework',
+                chartersTitle: 'International Charters & Resolutions Corner',
+                chartersSubtitle: 'We believe international legitimacy and the universal human rights system form the foundational guarantee for Syria’s transition toward a modern state of law that protects the individual free from ideological tutelage.',
+                // About Section
+                aboutInitials: 'T.1',
+                aboutAuthorName: 'Prof. Tamim 1',
+                aboutAuthorRole: 'Researcher in Constitutional Law & Modern Political Thought',
+                aboutAuthorBio: 'Focused on democratic transition in Syria, modernizing legal frameworks, and anchoring secularism, equal citizenship, and human rights in the public sphere.',
+                manifestoTitle: 'Foundational Principles of the Forum',
+                manifestoIntro: 'This blog is built on the conviction that Syria’s contemporary tragedy is not merely a crisis of regime, but a crisis of state structure and social contract. To break free from tyranny and identity-based division, we uphold four non-negotiable principles:',
+                // Footer
+                footerDesc: 'An independent intellectual platform dedicated to promoting democratic civil statehood, the rule of law, and human rights in Syria and the region.',
+                footerLinksTitle: 'Sections',
+                newsletterTitle: 'Weekly Intellectual Briefing',
+                newsletterDesc: 'Subscribe to receive our latest research papers and legal analyses directly in your inbox.',
+                newsletterPlaceholder: 'Enter your email address...',
+                newsletterBtn: 'Subscribe',
+                footerCopy: '© 2026 Civic & Modernity Forum. All intellectual rights reserved.',
+                footerMotto: 'Built on freedom, equality, and international legitimacy.',
+                // Modals
+                copyCitationBtn: 'Copy Citation',
+                commentsTitle: 'Civic Dialogue & Critique Space',
+                commentsSubtitle: 'We welcome thoughtful perspectives and critiques enriching the debate on civil statehood and human rights.',
+                commentNameLabel: 'Name or Title',
+                commentBodyLabel: 'Intellectual Contribution',
+                commentSubmitBtn: 'Post Comment',
+                noCommentsText: 'No comments yet. Be the first to share your thoughts on this article.',
+                editorTitle: 'Editorial Dashboard: Publish New Article',
+                editorSubtitle: 'Add a new research paper or essay to appear immediately in the blog.',
+                edFieldTitle: 'Article Title',
+                edFieldCategory: 'Intellectual Category',
+                edFieldAuthor: 'Author Name',
+                edFieldSummary: 'Executive Summary (Displayed on card)',
+                edFieldContent: 'Full Article Text (Separate paragraphs with a new line)',
+                edCancelBtn: 'Cancel',
+                edSubmitBtn: 'Publish Now',
+                defaultAuthorInput: 'Prof. Tamim 1',
+                toastThemeDark: 'Dark reading mode enabled',
+                toastThemeLight: 'Light mode enabled',
+                toastCopied: 'Academic citation copied to clipboard',
+                toastCommentAdded: 'Your comment has been published',
+                toastArticlePublished: 'New article published successfully',
+                toastNewsletter: 'Thank you for subscribing to the Civic & Modernity Forum briefing',
+                toastLangChanged: 'Language switched to English',
+                nowLabel: 'Just now'
+            },
+            de: {
+                dir: 'ltr',
+                pageTitle: 'Forum für Zivilgesellschaft und Moderne | Politischer Blog zu Syrien',
+                brandTitle: 'Forum für Zivilgesellschaft und Moderne',
+                brandSubtitle: 'Für einen demokratischen Zivilstaat in Syrien',
+                navHome: 'Startseite',
+                navComparison: 'Politischer Vergleich',
+                navArticles: 'Artikel & Studien',
+                navCharters: 'Internationale Legitimität',
+                navAbout: 'Über den Autor & Leitbild',
+                searchPlaceholder: 'Artikel & Begriffe suchen...',
+                btnPublish: 'Veröffentlichen',
+                heroBadge: 'Unabhängige Denkfabrik • Syrien der Zukunft',
+                heroTitleHTML: 'Auf dem Weg zu einem modernen syrischen Gesellschaftsvertrag: <span class="text-civic-navy dark:text-civic-goldLight">Gleiche Staatsbürgerschaft</span>, Rechtsstaatlichkeit und Neutralität des Staates.',
+                heroDesc: 'Ein kritischer und analytischer Raum zur Überwindung autoritärer und traditionalistischer Strukturen sowie zur Etablierung eines zivilen politischen Diskurses auf Basis von Moderne, Trennung von Religion und Staat und voller Bindung an UN-Resolutionen und internationale Menschenrechtskonventionen.',
+                heroCtaPrimary: 'Studien & Artikel entdecken',
+                heroCtaSecondary: 'UN-Resolutionen & Chartas',
+                pillar1Title: 'Staatsbürgerschaft',
+                pillar1Sub: 'Gleiche Rechte ohne Diskriminierung',
+                pillar2Title: 'Säkularismus',
+                pillar2Sub: 'Staatliche Neutralität & Gewissensfreiheit',
+                pillar3Title: 'Völkerrecht',
+                pillar3Sub: 'Vorrang von Recht & Menschenrechten',
+                featuredBadge: 'Titelthema',
+                authorRoleShort: 'Forscher für Öffentliches Recht & Politische Theorie',
+                readStudy: 'Studie lesen',
+                readArticle: 'Artikel lesen',
+                // Comparison Section
+                compBadge: 'Vergleichendes Menschenrechts- & Politikdossier',
+                compTitle: 'Zwei Gesichter der Tyrannei in Syrien: Ein menschenrechtlicher Vergleich zwischen dem Assad-Regime und der Al-Dscholani- / HTS-Autorität',
+                compIntro: 'Ausgehend vom internationalen Menschenrechtsrecht und den UN-Resolutionen lehnt die demokratische Zivilbewegung die Wahl zwischen verschiedenen Formen der Tyrannei ab. Beide De-facto-Machthaber vor Ort stehen im Widerspruch zu einem modernen Rechtsstaat, teilen das Machtmonopol, die Unterdrückung der Freiheiten und dokumentierte Massaker zum reinen Machterhalt – weshalb nur ein säkularer, demokratischer Zivilstaat eine tragfähige Alternative darstellt.',
+                compTabAll: 'Alle Vergleichsachsen (6)',
+                compTabRights: 'Verbrechen & Menschenrechte',
+                compTabGov: 'Macht, Pluralismus & Religion',
+                compTabIntl: 'Völkerrecht & UN-Resolution 2254',
+                compReadFull: 'Vollständige UN-dokumentierte Studie lesen',
+                compColAxis: 'Vergleichsachse',
+                compColAssad: 'Assad-Regime (Totalitärer Sicherheitsautoritarismus)',
+                compColJolani: 'Al-Dscholani / HTS-Autorität (Fraktioneller ideologischer Autoritarismus)',
+                compColCivil: 'Modell des demokratischen Zivilstaates (Die angestrebte Alternative)',
+                compSummaryTitle: 'Politisches & rechtliches Fazit: Keine Legitimität für Tyrannei unter irgendeinem Vorwand',
+                compSummaryText: 'Der gemeinsame Nenner zwischen Sicherheitsautoritarismus (Assad-Regime) und fraktionellem ideologischem Autoritarismus (Al-Dscholani-Autorität) ist die Entmündigung der Syrer, die freie Bürger zu unterdrückten Untertanen degradiert. Die wahre Lösung liegt in der Überwindung beider Systeme und dem Aufbau eines demokratischen Zivilstaates auf Basis von Recht und internationaler Legitimität.',
+                compSummaryBtn: 'Vollständige Forschungsarbeit lesen',
+                // Articles Section
+                articlesTitle: 'Artikel & Forschungsarbeiten',
+                articlesSubtitle: 'Kritische Essays und Studien zu Zivilgesellschaft, Verfassungsrecht und internationaler Legitimität.',
+                catAll: 'Alle',
+                catSecular: 'Zivilstaat & Säkularismus',
+                catIntl: 'Internationale Legitimität & UN',
+                catRights: 'Menschenrechte & Freiheiten',
+                catModernity: 'Moderne & Rechtsreform',
+                noResultsText: 'Keine Artikel gefunden, die Ihrer Suche entsprechen.',
+                resetFiltersBtn: 'Filter zurücksetzen',
+                // Charters Section
+                chartersEyebrow: 'Rechtlicher & UN-Rahmen',
+                chartersTitle: 'Ecke der internationalen Chartas & Resolutionen',
+                chartersSubtitle: 'Wir sind überzeugt, dass internationale Legitimität und das universelle Menschenrechtssystem die fundamentale Garantie für Syriens Übergang zu einem modernen Rechtsstaat bilden, der das Individuum frei von ideologischer Bevormundung schützt.',
+                // About Section
+                aboutInitials: 'T.1',
+                aboutAuthorName: 'Prof. Tamim 1',
+                aboutAuthorRole: 'Forscher für Verfassungsrecht & Moderne Politische Theorie',
+                aboutAuthorBio: 'Schwerpunkt auf demokratischer Transition in Syrien, Modernisierung der Rechtssysteme sowie Verankerung von Säkularismus, gleicher Staatsbürgerschaft und Menschenrechten im öffentlichen Raum.',
+                manifestoTitle: 'Grundprinzipien des Forums',
+                manifestoIntro: 'Dieser Blog basiert auf der Überzeugung, dass Syriens gegenwärtige Tragödie nicht bloß eine Regimekrise, sondern eine Krise der Staatsstruktur und des Gesellschaftsvertrags ist. Um Tyrannei und identitäre Spaltung zu überwinden, vertreten wir vier unumstößliche Grundprinzipien:',
+                // Footer
+                footerDesc: 'Eine unabhängige intellektuelle Plattform zur Förderung demokratischer Zivilstaatlichkeit, Rechtsstaatlichkeit und Menschenrechte in Syrien und der Region.',
+                footerLinksTitle: 'Bereiche',
+                newsletterTitle: 'Wöchentlicher Fachbrief',
+                newsletterDesc: 'Abonnieren Sie unsere neuesten Forschungsarbeiten und Rechtsanalysen direkt per E-Mail.',
+                newsletterPlaceholder: 'E-Mail-Adresse eingeben...',
+                newsletterBtn: 'Abonnieren',
+                footerCopy: '© 2026 Forum für Zivilgesellschaft und Moderne. Alle geistigen Rechte vorbehalten.',
+                footerMotto: 'Aufgebaut auf Freiheit, Gleichheit und internationaler Legitimität.',
+                // Modals
+                copyCitationBtn: 'Zitat kopieren',
+                commentsTitle: 'Raum für zivilen Dialog & Kritik',
+                commentsSubtitle: 'Wir begrüßen fundierte Beiträge und Kritiken, die die Debatte über Zivilstaatlichkeit und Menschenrechte bereichern.',
+                commentNameLabel: 'Name oder Funktion',
+                commentBodyLabel: 'Diskussionsbeitrag',
+                commentSubmitBtn: 'Kommentar veröffentlichen',
+                noCommentsText: 'Noch keine Kommentare vorhanden. Teilen Sie als Erster Ihre Gedanken zu diesem Artikel.',
+                editorTitle: 'Redaktionsbereich: Neuen Artikel veröffentlichen',
+                editorSubtitle: 'Fügen Sie eine neue Forschungsarbeit oder einen Essay hinzu, um ihn sofort im Blog anzuzeigen.',
+                edFieldTitle: 'Artikeltitel',
+                edFieldCategory: 'Themenbereich',
+                edFieldAuthor: 'Autor',
+                edFieldSummary: 'Kurzfassung (Wird auf der Karte angezeigt)',
+                edFieldContent: 'Vollständiger Artikeltext (Absätze durch Zeilenumbruch trennen)',
+                edCancelBtn: 'Abbrechen',
+                edSubmitBtn: 'Jetzt veröffentlichen',
+                defaultAuthorInput: 'Prof. Tamim 1',
+                toastThemeDark: 'Dunkler Lesemodus aktiviert',
+                toastThemeLight: 'Heller Modus aktiviert',
+                toastCopied: 'Akademisches Zitat in die Zwischenablage kopiert',
+                toastCommentAdded: 'Ihr Kommentar wurde veröffentlicht',
+                toastArticlePublished: 'Neuer Artikel erfolgreich veröffentlicht',
+                toastNewsletter: 'Vielen Dank für Ihr Abonnement beim Forum für Zivilgesellschaft und Moderne',
+                toastLangChanged: 'Sprache auf Deutsch umgestellt',
+                nowLabel: 'Gerade eben'
+            }
+        };
+
+        // بيانات جدول المقارنة السياسية والحقوقية باللغات الثلاث
+        const comparisonData = [
+            {
+                group: 'governance',
+                axis: { ar: 'مصدر الشرعية والسلطة', en: 'Source of Legitimacy & Power', de: 'Quelle der Legitimität & Macht' },
+                assad: {
+                    ar: 'شرعية الأمر الواقع القائمة على التوريث العائلي، احتكار الأجهزة الأمنية والعسكرية، واستفتاءات شكلية تفتقر لأي معايير تنافسية أو رقابة دولية.',
+                    en: 'De facto legitimacy based on dynastic family rule, monopoly of security and military apparatuses, and sham referendums lacking competitive standards or international oversight.',
+                    de: 'De-facto-Legitimität basierend auf dynastischer Familienherrschaft, Monopol der Sicherheits- und Militärapparate sowie Scheinreferenden ohne Wettbewerb oder internationale Aufsicht.'
+                },
+                jolani: {
+                    ar: 'شرعية الغلبة العسكرية والتنظيمية والفصائلية، وفرض سلطة أمر واقع عبر مجلس شورى معيّن وحكومة "إنقاذ" تابعة لقيادة التنظيم دون تفويض شعبي.',
+                    en: 'Legitimacy of military and factional dominance, imposing de facto authority through an appointed Shura Council and a subordinate "Salvation Government" without any popular mandate.',
+                    de: 'Legitimität militärischer und fraktioneller Vorherrschaft, Durchsetzung einer De-facto-Autorität durch einen ernannten Schura-Rat und eine untergeordnete „Rettungsregierung“ ohne Volksmandat.'
+                },
+                civil: {
+                    ar: 'الإرادة الشعبية الحرة عبر انتخابات دورية تعددية ونزيهة بإشراف أممي، ضمن عقد اجتماعي دستوري يكرس التداول السلمي للسلطة وفصل السلطات.',
+                    en: 'Free popular will expressed through periodic, pluralistic, and fair elections under UN supervision, anchored in a constitutional social contract ensuring peaceful transfer and separation of powers.',
+                    de: 'Freier Volkswille durch regelmäßige, pluralistische und faire Wahlen unter UN-Aufsicht, verankert in einem verfassungsrechtlichen Gesellschaftsvertrag mit friedlichem Machtwechsel und Gewaltenteilung.'
+                }
+            },
+            {
+                group: 'rights',
+                axis: { ar: 'الانتهاكات الجسيمة وحقوق الإنسان', en: 'Mass Atrocities & Human Rights', de: 'Schwere Verbrechen & Menschenrechte' },
+                assad: {
+                    ar: 'وثقت لجان التحقيق الدولية ارتكاب جرائم ضد الإنسانية وجرائم حرب، شملت القصف الممنهج، استخدام الأسلحة الكيميائية، الإخفاء القسري، والتعذيب المفضي للموت في المعتقلات.',
+                    en: 'UN Commissions of Inquiry documented crimes against humanity and war crimes, including systematic bombardment, chemical weapons attacks, enforced disappearances, and torture to death in detention.',
+                    de: 'UN-Untersuchungskommissionen dokumentierten Verbrechen gegen die Menschlichkeit und Kriegsverbrechen, darunter systematische Bombardierungen, Chemiewaffenangriffe, Verschwindenlassen und Folter mit Todesfolge.'
+                },
+                jolani: {
+                    ar: 'وثقت تقارير الأمم المتحدة ومنظمات حقوقية (مثل هيومن رايتس ووتش والعفو الدولية) ممارسات الاعتقال التعسفي، التعذيب، الإخفاء القسري للمعارضين والنشطاء، والقتل خارج نطاق القانون لقمع الاحتجاجات.',
+                    en: 'Reports by the UN, Human Rights Watch, and Amnesty International documented arbitrary detention, torture, enforced disappearance of activists and dissidents, and extrajudicial killings to crush protests.',
+                    de: 'Berichte der UN, von Human Rights Watch und Amnesty International dokumentierten willkürliche Verhaftungen, Folter, Verschwindenlassen von Aktivisten sowie außergerichtliche Hinrichtungen zur Niederschlagung von Protesten.'
+                },
+                civil: {
+                    ar: 'الحظر المطلق للتعذيب والاعتقال التعسفي، صون الكرامة الإنسانية، تفعيل آليات العدالة الانتقالية والمحاسبة الدولية لعدم الإفلات من العقاب، وإخضاع الأجهزة الأمنية للقضاء المستقل.',
+                    en: 'Absolute prohibition of torture and arbitrary detention, protection of human dignity, transitional justice and international accountability to end impunity, and subjugation of security forces to an independent judiciary.',
+                    de: 'Absolutes Verbot von Folter und willkürlicher Haft, Schutz der Menschenwürde, Übergangsjustiz und internationale Rechenschaftspflicht gegen Straflosigkeit sowie Unterstellung der Sicherheitskräfte unter eine unabhängige Justiz.'
+                }
+            },
+            {
+                group: 'rights',
+                axis: { ar: 'الحريات العامة وحرية التعبير', en: 'Public Freedoms & Free Expression', de: 'Öffentliche Freiheiten & Meinungsfreiheit' },
+                assad: {
+                    ar: 'تجريم المعارضة السياسية، قمع التظاهر السلمي بالرصاص الحي، احتكار الإعلام وتكميم الأفواه، وملاحقة الصحفيين والمدافعين عن حقوق الإنسان.',
+                    en: 'Criminalization of political opposition, crushing peaceful demonstrations with live ammunition, state media monopoly, and persecution of journalists and human rights defenders.',
+                    de: 'Kriminalisierung politischer Opposition, Niederschlagung friedlicher Demonstrationen mit scharfer Munition, staatliches Medienmonopol und Verfolgung von Journalisten und Menschenrechtsverteidigern.'
+                },
+                jolani: {
+                    ar: 'تضييق واسع على الصحفيين والناشطين المدنيين، مداهمة المقرات الإعلامية، فض المظاهرات السلمية بالقوة، وفرض رقابة أمنية وأيديولوجية على الفضاء العام والمنظمات المدنية.',
+                    en: 'Severe crackdowns on journalists and civil activists, raids on media offices, violent dispersal of peaceful protests, and ideological/security censorship over public space and NGOs.',
+                    de: 'Massive Repression gegen Journalisten und Zivilaktivisten, Razzien in Medienbüros, gewaltsame Auflösung friedlicher Proteste sowie ideologische und sicherheitspolitische Zensur des öffentlichen Raums.'
+                },
+                civil: {
+                    ar: 'كفالة حرية الرأي والتعبير والصحافة المستقلة، حق التظاهر السلمي وتشكيل الأحزاب والنقابات ومنظمات المجتمع المدني دون قيود أو رقابة مسبقة.',
+                    en: 'Constitutional guarantee of freedom of opinion, independent press, peaceful assembly, and the unrestricted right to form political parties, trade unions, and civil society organizations.',
+                    de: 'Verfassungsmäßige Garantie der Meinungs- und Pressefreiheit, der friedlichen Versammlungsfreiheit sowie des uneingeschränkten Rechts zur Bildung politischer Parteien, Gewerkschaften und zivilgesellschaftlicher Organisationen.'
+                }
+            },
+            {
+                group: 'governance',
+                axis: { ar: 'علاقة الدين بالدولة والمواطنة', en: 'Religion, State & Citizenship', de: 'Religion, Staat & Staatsbürgerschaft' },
+                assad: {
+                    ar: 'توظيف سياسي وأمني للانقسامات الطائفية والمذهبية لتفتيت المجتمع، مع الإبقاء على قوانين أحوال شخصية طائفية تكرس التمييز وتعيق المواطنة المتساوية.',
+                    en: 'Political and security instrumentalization of sectarian divisions to fragment society, while maintaining sectarian personal status laws that entrench discrimination and obstruct equal citizenship.',
+                    de: 'Politische und sicherheitspolitische Instrumentalisierung konfessioneller Spaltungen zur Fragmentierung der Gesellschaft unter Beibehaltung konfessioneller Personenstandsgesetze, die Diskriminierung verfestigen.'
+                },
+                jolani: {
+                    ar: 'مرجعية أيديولوجية دينية متشددة تقصي التعددية الفكرية، وتفرض قيوداً اجتماعية وقانونية تمييزية على النساء والأقليات والمخالفين في الرأي والمعتقد.',
+                    en: 'Hardline religious-ideological governance that excludes intellectual pluralism and imposes discriminatory social and legal restrictions on women, minorities, and dissenters in belief or opinion.',
+                    de: 'Strikte religiös-ideologische Herrschaft, die intellektuellen Pluralismus ausschließt und diskriminierende soziale sowie rechtliche Einschränkungen für Frauen, Minderheiten und Andersdenkende verhängt.'
+                },
+                civil: {
+                    ar: 'فصل تام للدين عن مؤسسات الدولة والتشريع (العلمانية الديمقراطية)، حياد الدولة الإيجابي، حرية الضمير والمعتقد، وقانون أحوال شخصية مدني موحد يساوي بين جميع المواطنين.',
+                    en: 'Complete separation of religion from state institutions and legislation (democratic secularism), positive state neutrality, freedom of conscience, and a unified civil personal status law.',
+                    de: 'Vollständige Trennung von Religion und staatlichen Institutionen sowie Gesetzgebung (demokratischer Säkularismus), staatliche Neutralität, Gewissensfreiheit und ein einheitliches ziviles Personenstandsrecht.'
+                }
+            },
+            {
+                group: 'governance',
+                axis: { ar: 'التعددية السياسية وتداول السلطة', en: 'Political Pluralism & Power Rotation', de: 'Politischer Pluralismus & Machtwechsel' },
+                assad: {
+                    ar: 'نظام الحزب الواحد المهيمن عملياً، وحظر أي معارضة حقيقية قادرة على المنافسة الانتخابية أو الوصول إلى السلطة.',
+                    en: 'De facto single-party hegemony banning any genuine opposition capable of electoral competition or peaceful accession to power.',
+                    de: 'De-facto-Einparteienhegemonie, die jede echte Opposition verbietet, die zu demokratischem Wettbewerb oder friedlicher Machtübernahme fähig wäre.'
+                },
+                jolani: {
+                    ar: 'احتكار القرار السياسي والعسكري والاقتصادي بيد قيادة التنظيم، وتصفية الفصائل والقوى المدنية المنافسة، ورفض مبدأ التعددية الحزبية الديمقراطية.',
+                    en: 'Monopolization of political, military, and economic decision-making by the group’s leadership, elimination of rival factions and civil forces, and rejection of multi-party democracy.',
+                    de: 'Monopolisierung politischer, militärischer und wirtschaftlicher Entscheidungen durch die Organisationsführung, Ausschaltung rivalisierender Gruppen und Ablehnung eines demokratischen Mehrparteiensystems.'
+                },
+                civil: {
+                    ar: 'نظام برلماني أو رئاسي ديمقراطي متعدد الأحزاب، يضمن حقوق المعارضة السياسية، ويحظر احتكار السلطة أو عسكرة الحياة المدنية.',
+                    en: 'Democratic multi-party parliamentary or presidential system safeguarding opposition rights and prohibiting power monopolies or the militarization of civilian life.',
+                    de: 'Demokratisches parlamentarisches oder präsidentielles Mehrparteiensystem, das die Rechte der Opposition schützt und Machtmonopole sowie die Militarisierung des zivilen Lebens verbietet.'
+                }
+            },
+            {
+                group: 'international',
+                axis: { ar: 'الالتزام بالقرارات والشرعية الدولية', en: 'UN Resolutions & Intl. Legitimacy', de: 'UN-Resolutionen & Völkerrecht' },
+                assad: {
+                    ar: 'تعطيل تنفيذ القرار الأممي 2254، التهرب من استحقاقات الانتقال السياسي، ورفض التعاون مع لجان التحقيق الدولية المستقلة.',
+                    en: 'Obstruction of UN Security Council Resolution 2254, evasion of political transition obligations, and refusal to cooperate with independent UN investigative mechanisms.',
+                    de: 'Blockade der UN-Sicherheitsratsresolution 2254, Umgehung der Verpflichtungen zum politischen Übergang und Verweigerung der Zusammenarbeit mit unabhängigen UN-Untersuchungskommissionen.'
+                },
+                jolani: {
+                    ar: 'تنظيم مصنف على قوائم الإرهاب الدولية بموجب قرارات مجلس الأمن، يفتقر لأي شرعية قانونية أو دولية، ويعارض المرجعيات الأممية لحقوق الإنسان والديمقراطية.',
+                    en: 'Designated as a terrorist organization under UN Security Council resolutions, lacking any legal or international legitimacy, and opposing universal UN human rights and democratic frameworks.',
+                    de: 'Durch Resolutionen des UN-Sicherheitsrats als Terrororganisation eingestuft, ohne jegliche rechtliche oder internationale Legitimität und in Opposition zu universellen UN-Menschenrechts- und Demokratiestandards.'
+                },
+                civil: {
+                    ar: 'التزام كامل بقرار مجلس الأمن 2254 للانتقال السياسي، وسمو الإعلان العالمي لحقوق الإنسان والعهدين الدوليين على القوانين الوطنية دون تحفظات.',
+                    en: 'Full commitment to UNSCR 2254 for political transition, and constitutional supremacy of the Universal Declaration of Human Rights and International Covenants without reservations.',
+                    de: 'Volle Verpflichtung zur Umsetzung der UN-Resolution 2254 für den politischen Übergang sowie verfassungsrechtlicher Vorrang der Allgemeinen Erklärung der Menschenrechte und der UN-Pakte ohne Vorbehalte.'
+                }
+            }
+        ];
+
+        // بيانات المواثيق الدولية باللغات الثلاث
+        const chartersData = [
+            {
+                badge: { ar: 'قرار مجلس الأمن 2254 (2015)', en: 'UN Security Council Res. 2254 (2015)', de: 'UN-Sicherheitsratsres. 2254 (2015)' },
+                org: { ar: 'الأمم المتحدة', en: 'United Nations', de: 'Vereinte Nationen' },
+                badgeClass: 'bg-civic-navy/10 dark:bg-civic-navyLight/30 text-civic-navy dark:text-sky-300',
+                borderClass: 'border-civic-gold',
+                title: {
+                    ar: 'خارطة الطريق للانتقال السياسي والحكم ذي المصداقية',
+                    en: 'Roadmap for Political Transition and Credible Governance',
+                    de: 'Fahrplan für den politischen Übergang und glaubwürdige Regierungsführung'
+                },
+                desc: {
+                    ar: 'ينص القرار على تشكيل هيئة حكم انتقالية جامعة ذات صلاحيات تنفيذية كاملة، وصياغة دستور جديد يكرس التعددية والمواطنة المتساوية، وإجراء انتخابات حرة ونزيهة بإشراف أممي.',
+                    en: 'Mandates establishing an inclusive transitional governing body with full executive powers, drafting a new constitution enshrining pluralism and equal citizenship, and holding free, fair UN-supervised elections.',
+                    de: 'Sieht die Bildung eines inklusiven Übergangs-Regierungsorgans mit vollen Exekutivbefugnissen, die Ausarbeitung einer neuen Verfassung für Pluralismus und gleiche Staatsbürgerschaft sowie freie Wahlen unter UN-Aufsicht vor.'
+                },
+                noteLabel: { ar: 'الأهمية المدنية:', en: 'Civic Significance:', de: 'Zivilgesellschaftliche Bedeutung:' },
+                note: {
+                    ar: 'ينقل الصراع من منطق الغلبة العسكرية والطائفية إلى مسار دستوري وقانوني ملزم دولياً.',
+                    en: 'Shifts the conflict from military and sectarian dominance to an internationally binding constitutional and legal track.',
+                    de: 'Überführt den Konflikt von militärischer und konfessioneller Vorherrschaft in einen völkerrechtlich verbindlichen verfassungsrechtlichen Prozess.'
+                }
+            },
+            {
+                badge: { ar: 'الإعلان العالمي لحقوق الإنسان (1948)', en: 'Universal Declaration of Human Rights (1948)', de: 'Allgemeine Erklärung der Menschenrechte (1948)' },
+                org: { ar: 'الجمعية العامة', en: 'UN General Assembly', de: 'UN-Generalversammlung' },
+                badgeClass: 'bg-civic-olive/10 dark:bg-emerald-500/20 text-civic-olive dark:text-emerald-300',
+                borderClass: 'border-civic-olive',
+                title: {
+                    ar: 'الأساس الفلسفي والقانوني للكرامة الإنسانية والمساواة',
+                    en: 'Philosophical & Legal Foundation of Human Dignity and Equality',
+                    de: 'Philosophisches & rechtliches Fundament von Menschenwürde und Gleichheit'
+                },
+                desc: {
+                    ar: 'يؤكد في مادته الأولى والثانية على أن جميع الناس يولدون أحراراً متساوين في الكرامة والحقوق دون أي تمييز بسبب العرق أو اللون أو الجنس أو اللغة أو الدين أو الرأي السياسي.',
+                    en: 'Affirms in Articles 1 and 2 that all human beings are born free and equal in dignity and rights without distinction of any kind, such as race, color, sex, language, religion, or political opinion.',
+                    de: 'Bekräftigt in den Artikeln 1 und 2, dass alle Menschen frei und gleich an Würde und Rechten geboren sind, ohne irgendeinen Unterschied wie Rasse, Hautfarbe, Geschlecht, Sprache, Religion oder politische Überzeugung.'
+                },
+                noteLabel: { ar: 'الأهمية المدنية:', en: 'Civic Significance:', de: 'Zivilgesellschaftliche Bedeutung:' },
+                note: {
+                    ar: 'يمثل المرجعية العليا للتشريع الوطني فوق أي اعتبارات تقليدية أو دينية.',
+                    en: 'Serves as the supreme benchmark for national legislation above any traditional or religious considerations.',
+                    de: 'Bildet den obersten Maßstab für die nationale Gesetzgebung über allen traditionellen oder religiösen Erwägungen.'
+                }
+            },
+            {
+                badge: { ar: 'العهد الدولي للحقوق المدنية والسياسية (1966)', en: 'Intl. Covenant on Civil & Political Rights (1966)', de: 'UN-Zivilpakt – ICCPR (1966)' },
+                org: { ar: 'معاهدة ملزمة', en: 'Binding Treaty', de: 'Verbindlicher Vertrag' },
+                badgeClass: 'bg-amber-500/10 text-amber-800 dark:text-amber-300',
+                borderClass: 'border-civic-navy',
+                title: {
+                    ar: 'حرية الفكر والضمير والمعتقد والتعبير',
+                    en: 'Freedom of Thought, Conscience, Belief, and Expression',
+                    de: 'Gedanken-, Gewissens-, Glaubens- und Meinungsfreiheit'
+                },
+                desc: {
+                    ar: 'تكفل المادة (18) حرية الفكر والوجدان والدين، بما في ذلك حرية اعتناق أو عدم اعتناق أي معتقد، كما تكفل المادة (19) حرية التعبير وتداول المعلومات والعمل السياسي السلمي.',
+                    en: 'Article 18 guarantees freedom of thought, conscience, and religion—including the freedom to hold or not hold any belief—while Article 19 protects freedom of expression and peaceful political activity.',
+                    de: 'Artikel 18 garantiert Gedanken-, Gewissens- und Religionsfreiheit – einschließlich der Freiheit, keinen Glauben zu haben –, während Artikel 19 die Meinungsfreiheit und friedliche politische Betätigung schützt.'
+                },
+                noteLabel: { ar: 'الأهمية المدنية:', en: 'Civic Significance:', de: 'Zivilgesellschaftliche Bedeutung:' },
+                note: {
+                    ar: 'يؤسس لحياد الدولة الإيجابي ويحمي الفرد من الإكراه المجتمعي والسلطوي.',
+                    en: 'Establishes positive state neutrality and shields the individual from societal and authoritarian coercion.',
+                    de: 'Begründet die positive Neutralität des Staates und schützt das Individuum vor gesellschaftlichem und autoritärem Zwang.'
+                }
+            },
+            {
+                badge: { ar: 'اتفاقية القضاء على التمييز ضد المرأة (CEDAW)', en: 'Convention on Elimination of Discrimination Against Women', de: 'UN-Frauenrechtskonvention (CEDAW)' },
+                org: { ar: '1979', en: '1979', de: '1979' },
+                badgeClass: 'bg-purple-500/10 text-purple-800 dark:text-purple-300',
+                borderClass: 'border-purple-500',
+                title: {
+                    ar: 'المواطنة الكاملة والمساواة الجندرية في القوانين',
+                    en: 'Full Citizenship and Gender Equality in Legislation',
+                    de: 'Volle Staatsbürgerschaft und Geschlechtergleichstellung im Recht'
+                },
+                desc: {
+                    ar: 'تلزم الدول بإلغاء كافة القوانين والأعراف التمييزية ضد المرأة، خاصة في قوانين الأحوال الشخصية والجنسية والمشاركة السياسية والاقتصادية.',
+                    en: 'Obligates states to abolish all discriminatory laws and customs against women, particularly in personal status codes, nationality laws, and political and economic participation.',
+                    de: 'Verpflichtet Staaten zur Abschaffung aller diskriminierenden Gesetze und Bräuche gegen Frauen, insbesondere im Personenstands- und Staatsangehörigkeitsrecht sowie bei politischer Teilhabe.'
+                },
+                noteLabel: { ar: 'الأهمية المدنية:', en: 'Civic Significance:', de: 'Zivilgesellschaftliche Bedeutung:' },
+                note: {
+                    ar: 'لا تكتمل الدولة المدنية الحديثة دون قانون أحوال شخصية مدني موحد يساوي بين المرأة والرجل.',
+                    en: 'A modern civil state remains incomplete without a unified civil personal status law granting full equality between women and men.',
+                    de: 'Ein moderner Zivilstaat bleibt unvollständig ohne ein einheitliches ziviles Personenstandsgesetz, das Frauen und Männer vollständig gleichstellt.'
+                }
+            }
+        ];
+
+        // المرتكزات الفكرية الأربعة باللغات الثلاث
+        const manifestoPillarsData = [
+            {
+                title: { ar: '1. فصل الدين عن الدولة والسياسة', en: '1. Separation of Religion from State & Politics', de: '1. Trennung von Religion, Staat & Politik' },
+                desc: {
+                    ar: 'تحرير الفضاء العام والمؤسسات التشريعية والتنفيذية من التوظيف الديني والطائفي، وضمان حرية المعتقد لكل مواطن.',
+                    en: 'Liberating the public sphere and legislative/executive institutions from religious and sectarian instrumentalization, guaranteeing freedom of belief for every citizen.',
+                    de: 'Befreiung des öffentlichen Raums sowie der gesetzgebenden und ausführenden Institutionen von religiöser und konfessioneller Instrumentalisierung bei voller Glaubensfreiheit.'
+                }
+            },
+            {
+                title: { ar: '2. المواطنة الفردية المتساوية', en: '2. Equal Individual Citizenship', de: '2. Gleiche individuelle Staatsbürgerschaft' },
+                desc: {
+                    ar: 'الفرد هو وحدة القياس القانونية والسياسية، لا الطائفة ولا العشيرة ولا القومية، مع صون التنوع الثقافي ضمن إطار الوطن الواحد.',
+                    en: 'The individual—not the sect, tribe, or ethnicity—is the sole legal and political unit, while safeguarding cultural diversity within a unified nation.',
+                    de: 'Das Individuum – nicht die Konfession, der Stamm oder die Ethnie – ist die alleinige rechtliche und politische Einheit unter Wahrung kultureller Vielfalt.'
+                }
+            },
+            {
+                title: { ar: '3. سمو المواثيق الدولية', en: '3. Primacy of International Charters', de: '3. Vorrang internationaler Konventionen' },
+                desc: {
+                    ar: 'اعتماد الشرعية الدولية والإعلان العالمي لحقوق الإنسان مرجعاً حاكماً للدستور والقوانين الوطنية دون تحفظات.',
+                    en: 'Adopting international legitimacy and the Universal Declaration of Human Rights as the governing reference for the constitution and national laws without reservations.',
+                    de: 'Verankerung der internationalen Legitimität und der Allgemeinen Erklärung der Menschenrechte als maßgebliche Grundlage für Verfassung und Gesetze ohne Vorbehalte.'
+                }
+            },
+            {
+                title: { ar: '4. الحداثة والعقلانية النقدية', en: '4. Modernity & Critical Rationalism', de: '4. Moderne & Kritischer Rationalismus' },
+                desc: {
+                    ar: 'تحديث مناهج التعليم والخطاب الإعلامي والقانوني لتعزيز التفكير النقدي وقيم الديمقراطية والتداول السلمي للسلطة.',
+                    en: 'Modernizing educational curricula, media discourse, and legal frameworks to foster critical thinking, democratic values, and peaceful rotation of power.',
+                    de: 'Modernisierung von Lehrplänen, Mediendiskurs und Rechtssystemen zur Förderung von kritischem Denken, demokratischen Werten und friedlichem Machtwechsel.'
+                }
+            }
+        ];
+
+        // قاعدة بيانات المقالات المتكاملة باللغات الثلاث (مع الحفاظ على تسلسل الأسماء: أستاذ تميم 1، تميم 2، تميم 3، تميم 4)
+        let articles = [
+            {
+                id: 7,
+                categoryKey: 'rights',
+                authorKey: 'tamim1',
+                author: { ar: 'أستاذ تميم 1', en: 'Prof. Tamim 1', de: 'Prof. Tamim 1' },
+                date: { ar: '14 كانون الأول 2026', en: 'December 14, 2026', de: '14. Dezember 2026' },
+                readTime: { ar: '14 دقيقة قراءة', en: '14 min read', de: '14 Min. Lesezeit' },
+                title: {
+                    ar: 'تماثل الاستبدادين: قراءة حقوقية وسياسية في انتهاكات نظام الأسد وسلطة الجولاني وضرورة الدولة المدنية',
+                    en: 'Symmetry of Tyrannies: A Human Rights & Political Analysis of the Assad Regime and Al-Jolani Authority Violations',
+                    de: 'Symmetrie der Tyranneien: Eine menschenrechtliche Analyse der Verbrechen des Assad-Regimes und der Al-Dscholani-Autorität'
+                },
+                summary: {
+                    ar: 'دراسة مقارنة تستند إلى تقارير لجان التحقيق الدولية ومنظمات حقوق الإنسان لتفكيك البنية السلطوية والقمعية لكل من نظام الأسد وسلطة هيئة تحرير الشام، وإثبات أن كلاهما يمثل عائقاً أمام بناء دولة المواطنة والشرعية الدولية.',
+                    en: 'A comparative study grounded in UN Commission of Inquiry reports and human rights organizations dismantling the authoritarian structures of both the Assad regime and HTS, demonstrating why both obstruct a state of equal citizenship.',
+                    de: 'Eine vergleichende Studie auf Basis von UN-Untersuchungsberichten und Menschenrechtsorganisationen, die die autoritären Strukturen sowohl des Assad-Regimes als auch der HTS analysiert und die Notwendigkeit eines demokratischen Zivilstaates begründet.'
+                },
+                content: {
+                    ar: [
+                        'تفرض المنهجية الحقوقية والسياسية الحديثة عدم الوقوع في فخ الثنائيات الزائفة التي تحاول تسويق أحد أشكال الاستبداد بوصفه بديلاً مقبولاً عن استبداد آخر. ففي الحالة السورية، تكشف التقارير الصادرة عن لجنة التحقيق الدولية المستقلة التابعة للأمم المتحدة، ومنظمات مثل هيومن رايتس ووتش والعفو الدولية، أن كلاً من نظام الأسد وسلطة هيئة تحرير الشام (بقيادة الجولاني) يمارسان نمطاً متماثلاً في جوهره يقوم على احتكار السلطة، سحق الحريات العامة، وارتكاب انتهاكات جسيمة بحق المدنيين لمجرد البقاء في الحكم.',
+                        'فمن جهة، أسس نظام الأسد على مدى عقود دولة أمنية شمولية حولت المؤسسات العامة إلى أدوات قمع، وارتكب وفق التوثيقات الأممية جرائم حرب وجرائم ضد الإنسانية شملت القصف الممنهج للمدن، استخدام الأسلحة المحرمة دولياً، الإخفاء القسري لعشرات الآلاف، والتعذيب الممنهج في المعتقلات، فضلاً عن تعطيل أي مسار للانتقال السياسي السلمي المنصوص عليه في قرار مجلس الأمن 2254.',
+                        'ومن جهة أخرى، كرست سلطة هيئة تحرير الشام / الجولاني نموذجاً للاستبداد الفصائلي والأيديولوجي القائم على الغلبة العسكرية وغياب أي تفويض ديمقراطي. وقد وثقت التقارير الحقوقية الدولية قيام هذه السلطة بحملات اعتقال تعسفي واسعة طالت نشطاء مدنيين وصحفيين ومعارضين سياسيين، وممارسة التعذيب والإخفاء القسري في سجونها، وقمع المظاهرات السلمية المطالبة بالحريات والمحاسبة، فضلاً عن فرض قيود أيديولوجية تحد من حرية الضمير وتنتهك حقوق المرأة والأقليات، مع بقاء التنظيم مدرجاً على قوائم الإرهاب الدولية بقرارات أممية.',
+                        'إن جوهر التشابه بين المنظومتين يكمن في عدائهما البنيوي لفكرة المواطنة المتساوية وسيادة القانون الوضعي؛ فبينما يبرر النظام الأمني قمعه بشعارات السيادة والممانعة، تبرر السلطة الفصائلية قمعها بشعارات أيديولوجية ودينية، والنتيجة واحدة: مصادرة إرادة السوريين، تغييب القضاء المستقل، ومنع تداول السلطة.',
+                        'وعليه، فإن المخرج التاريخي والقانوني الوحيد للسوريين لا يكمن في استبدال استبداد أمني باستبداد فصائلي أو ديني، بل في الانتقال الشامل نحو دولة مدنية ديمقراطية علمانية تفصل الدين عن مؤسسات الدولة والتشريع، وتحتكم حصرياً إلى الإعلان العالمي لحقوق الإنسان والعهدين الدوليين وقرارات الشرعية الدولية، بما يضمن المساءلة والعدالة الانتقالية لجميع مرتكبي الانتهاكات دون استثناء.'
+                    ],
+                    en: [
+                        'Modern human rights and political methodology demands rejecting false dichotomies that market one form of tyranny as an acceptable alternative to another. In the Syrian context, reports by the UN Independent International Commission of Inquiry, Human Rights Watch, and Amnesty International reveal that both the Assad regime and Hay’at Tahrir al-Sham (led by Al-Jolani) operate on an essentially identical authoritarian model: monopolizing power, crushing public freedoms, and committing grave atrocities against civilians solely to cling to rule.',
+                        'On one hand, the Assad regime spent decades constructing a totalitarian security state that turned public institutions into instruments of repression. According to UN documentation, it committed war crimes and crimes against humanity, including systematic bombardment of cities, chemical weapons attacks, enforced disappearance of tens of thousands, and systematic torture in detention centers, while obstructing any peaceful political transition under UN Security Council Resolution 2254.',
+                        'On the other hand, the Al-Jolani / HTS authority entrenched a model of factional, ideological authoritarianism resting on military dominance and the total absence of a democratic mandate. International rights reports have documented widespread arbitrary detentions of civil activists, journalists, and political dissidents, torture and enforced disappearances in its prisons, violent suppression of peaceful protests demanding freedom and accountability, and ideological restrictions curtailing freedom of conscience and the rights of women and minorities—all while remaining designated as a terrorist organization under UN resolutions.',
+                        'The core similarity between both systems lies in their structural hostility toward equal citizenship and positive secular law: whereas the security regime justifies repression under slogans of sovereignty and resistance, the factional authority justifies repression under religious-ideological slogans. The outcome is identical: confiscating the will of Syrians, abolishing an independent judiciary, and preventing the peaceful rotation of power.',
+                        'Consequently, the sole historical and legal path forward for Syrians is not replacing security tyranny with factional or religious tyranny, but achieving a comprehensive transition toward a secular, democratic civil state that separates religion from state institutions and legislation, and adheres strictly to the Universal Declaration of Human Rights, international covenants, and UN resolutions—ensuring accountability and transitional justice for all perpetrators without exception.'
+                    ],
+                    de: [
+                        'Eine moderne menschenrechtliche und politische Methodik erfordert es, falsche Dichotomien abzulehnen, die eine Form der Tyrannei als akzeptable Alternative zu einer anderen darstellen. Im syrischen Kontext zeigen Berichte der unabhängigen internationalen UN-Untersuchungskommission, von Human Rights Watch und Amnesty International, dass sowohl das Assad-Regime als auch die von Al-Dscholani geführte Haiʾat Tahrir asch-Scham (HTS) ein im Kern identisches autoritäres Muster verfolgen: Machtmonopolisierung, Zerschlagung öffentlicher Freiheiten und schwere Verbrechen an Zivilisten zum bloßen Machterhalt.',
+                        'Einerseits errichtete das Assad-Regime über Jahrzehnte einen totalitären Sicherheitsstaat, der öffentliche Institutionen in Unterdrückungsinstrumente verwandelte. Laut UN-Dokumentationen beging es Kriegsverbrechen und Verbrechen gegen die Menschlichkeit, darunter systematische Bombardierungen von Städten, Chemiewaffenangriffe, das Verschwindenlassen Zehntausender sowie systematische Folter in Haftanstalten, während es jeden friedlichen politischen Übergang gemäß UN-Resolution 2254 blockierte.',
+                        'Andererseits etablierte die Al-Dscholani- / HTS-Autorität ein Modell eines fraktionellen, ideologischen Autoritarismus, der auf militärischer Vorherrschaft und dem völligen Fehlen eines demokratischen Mandats beruht. Internationale Menschenrechtsberichte dokumentieren weitreichende willkürliche Verhaftungen von Zivilaktivisten, Journalisten und politischen Oppositionellen, Folter und Verschwindenlassen in ihren Gefängnissen, die gewaltsame Niederschlagung friedlicher Proteste sowie ideologische Einschränkungen der Gewissensfreiheit und der Rechte von Frauen und Minderheiten – während die Organisation weiterhin auf internationalen UN-Terrorlisten geführt wird.',
+                        'Der Kern der Ähnlichkeit zwischen beiden Systemen liegt in ihrer strukturellen Feindschaft gegenüber gleicher Staatsbürgerschaft und positivem säkularem Recht: Während das Sicherheitsregime seine Repression mit Parolen von Souveränität rechtfertigt, rechtfertigt die fraktionelle Autorität ihre Unterdrückung mit religiös-ideologischen Parolen. Das Ergebnis ist identisch: Entmündigung der Syrer, Ausschaltung einer unabhängigen Justiz und Verhinderung eines friedlichen Machtwechsels.',
+                        'Folglich liegt der einzige historische und rechtliche Ausweg für die Syrer nicht darin, eine Sicherheitstyrannei durch eine fraktionelle oder religiöse Tyrannei zu ersetzen, sondern in einem umfassenden Übergang zu einem säkularen, demokratischen Zivilstaat, der Religion von staatlichen Institutionen und Gesetzgebung trennt und sich strikt an die Allgemeine Erklärung der Menschenrechte, die internationalen Pakte und UN-Resolutionen hält.'
+                    ]
+                },
+                comments: [
+                    {
+                        author: { ar: 'تميم 2', en: 'Tamim 2', de: 'Tamim 2' },
+                        date: { ar: '14 كانون الأول 2026', en: 'Dec 14, 2026', de: '14. Dez. 2026' },
+                        text: {
+                            ar: 'ورقة في غاية الوضوح والجرأة الفكرية. وضع كلا النموذجين في ميزان حقوق الإنسان والشرعية الدولية يقطع الطريق أمام أي محاولة لتبييض صفحة الاستبداد أياً كان لونه.',
+                            en: 'An extraordinarily clear and intellectually courageous paper. Placing both models under the lens of human rights and international legitimacy blocks any attempt to whitewash tyranny regardless of its banner.',
+                            de: 'Ein äußerst klares und intellektuell mutiges Papier. Beide Modelle am Maßstab der Menschenrechte und des Völkerrechts zu messen, schiebt jedem Versuch einen Riegel vor, Tyrannei – gleich welcher Farbe – reinzuwaschen.'
+                        }
+                    },
+                    {
+                        author: { ar: 'تميم 3', en: 'Tamim 3', de: 'Tamim 3' },
+                        date: { ar: '14 كانون الأول 2026', en: 'Dec 14, 2026', de: '14. Dez. 2026' },
+                        text: {
+                            ar: 'المقارنة المنهجية بين الاستبداد الأمني والاستبداد الأيديولوجي تؤكد أن الدولة المدنية العلمانية هي الضمانة الوحيدة لكل السوريين.',
+                            en: 'The systematic comparison between security authoritarianism and ideological authoritarianism confirms that a secular civil state is the sole guarantee for all Syrians.',
+                            de: 'Der systematische Vergleich zwischen Sicherheitsautoritarismus und ideologischem Autoritarismus bestätigt, dass ein säkularer Zivilstaat die einzige Garantie für alle Syrer ist.'
+                        }
+                    }
+                ]
+            },
+            {
+                id: 1,
+                categoryKey: 'intl',
+                authorKey: 'tamim1',
+                author: { ar: 'أستاذ تميم 1', en: 'Prof. Tamim 1', de: 'Prof. Tamim 1' },
+                date: { ar: '10 كانون الأول 2026', en: 'December 10, 2026', de: '10. Dezember 2026' },
+                readTime: { ar: '12 دقيقة قراءة', en: '12 min read', de: '12 Min. Lesezeit' },
+                title: {
+                    ar: 'القرار 2254 والعقد الاجتماعي: لماذا لا يمكن بناء دولة حديثة دون تحييد الفضاء العام؟',
+                    en: 'UNSCR 2254 and the Social Contract: Why a Modern State Cannot Be Built Without Neutralizing the Public Sphere',
+                    de: 'UN-Resolution 2254 und der Gesellschaftsvertrag: Warum ein moderner Staat ohne Neutralisierung des öffentlichen Raums nicht entstehen kann'
+                },
+                summary: {
+                    ar: 'قراءة معمقة في العلاقة العضوية بين الانتقال السياسي وفق القرارات الأممية، وبين تأسيس دستور مدني حديث يضمن مساواة السوريين أمام القانون بمعزل عن الانتماءات الطائفية أو الدينية.',
+                    en: 'An in-depth reading of the organic link between political transition under UN resolutions and establishing a modern civil constitution guaranteeing equality before the law regardless of sectarian or religious affiliation.',
+                    de: 'Eine tiefgehende Analyse des Zusammenhangs zwischen dem politischen Übergang gemäß UN-Resolutionen und einer modernen Zivilverfassung, die Gleichheit vor dem Gesetz unabhängig von Konfession oder Religion garantiert.'
+                },
+                content: {
+                    ar: [
+                        'إن جوهر الأزمة البنيوية التي عاشتها سوريا على مدى عقود لا يكمن فقط في طبيعة النظام السياسي، بل في غياب عقد اجتماعي حديث يعترف بالفرد بوصفه مواطناً كامل الأهلية، مستقلاً عن انتماءاته الأولية (الدينية، الطائفية، أو القومية). وحين أصدر مجلس الأمن الدولي القرار 2254، فإنه لم يضع مجرد آلية إجرائية لوقف إطلاق النار، بل رسم إطاراً قانونياً لانتقال سياسي يفضي إلى حكم ذي مصداقية وغير طائفي.',
+                        'إن عبارة "حكم غير طائفي" الواردة في القرارات الأممية تحمل دلالة دستورية عميقة؛ فهي تعني بالضرورة تحييد مؤسسات الدولة والتشريع والفضاء العام عن الأيديولوجيات الدينية والمحاصصات الهوياتية. فالدولة الحديثة، كما بلورتها تجارب الحداثة السياسية، هي كيان اعتباري محايد يقف على مسافة واحدة من جميع مواطنيه، ويستمد شرعيته من الإرادة الشعبية الحرة وسيادة القانون الوضعي.',
+                        'إن محاولة استبدال الاستبداد الشمولي بصيغ محاصصة طائفية أو مرجعيات دينية للتشريع لن يؤدي إلا إلى إعادة إنتاج الأزمة بصورة أكثر هشاشة. لذا، فإن الممر الإلزامي لبناء سوريا المستقبل يمر عبر دستور مدني صريح يفصل الدين عن الدولة، ويجعل من الإعلان العالمي لحقوق الإنسان والعهدين الدوليين المرجعية العليا للحقوق والحريات العامة.'
+                    ],
+                    en: [
+                        'The core structural crisis Syria has endured for decades lies not merely in the nature of the political regime, but in the absence of a modern social contract recognizing the individual as a fully empowered citizen, independent of primordial affiliations (religious, sectarian, or ethnic). When the UN Security Council adopted Resolution 2254, it established more than a ceasefire mechanism; it outlined a legal framework for a political transition leading to credible, inclusive, and non-sectarian governance.',
+                        'The phrase "non-sectarian governance" in UN resolutions carries profound constitutional significance: it necessarily implies neutralizing state institutions, legislation, and the public sphere from religious ideologies and identity-based quotas. The modern state, as shaped by political modernity, is a neutral legal entity standing at an equal distance from all citizens, deriving its legitimacy from free popular will and positive rule of law.',
+                        'Attempting to replace totalitarian tyranny with sectarian power-sharing formulas or religious legislative references will only reproduce the crisis in a more fragile form. Therefore, the mandatory path to building future Syria runs through an explicit civil constitution separating religion from the state and establishing the Universal Declaration of Human Rights and International Covenants as the supreme reference for public rights and freedoms.'
+                    ],
+                    de: [
+                        'Der Kern der strukturellen Krise, die Syrien seit Jahrzehnten erlebt, liegt nicht allein in der Natur des politischen Regimes, sondern im Fehlen eines modernen Gesellschaftsvertrags, der das Individuum als vollwertigen Staatsbürger unabhängig von religiösen, konfessionellen oder ethnischen Zugehörigkeiten anerkennt. Mit der Resolution 2254 schuf der UN-Sicherheitsrat einen rechtlichen Rahmen für einen politischen Übergang zu einer glaubwürdigen, inklusiven und nicht-konfessionellen Regierungsführung.',
+                        'Der Begriff „nicht-konfessionelle Regierungsführung“ trägt eine tiefe verfassungsrechtliche Bedeutung: Er erfordert zwingend die Neutralisierung staatlicher Institutionen, der Gesetzgebung und des öffentlichen Raums gegenüber religiösen Ideologien und identitären Proporzsystemen. Der moderne Staat ist eine neutrale juristische Person, die allen Bürgern gleichermaßen gegenübersteht und ihre Legitimität aus dem freien Volkswillen und dem positiven Recht bezieht.',
+                        'Der Versuch, totalitäre Tyrannei durch konfessionelle Quotenregelungen oder religiöse Gesetzgebungsquellen zu ersetzen, würde die Krise nur in noch fragilerer Form reproduzieren. Daher führt der einzige Weg zum Aufbau eines zukünftigen Syriens über eine ausdrückliche Zivilverfassung, die Religion und Staat trennt und die Allgemeine Erklärung der Menschenrechte als oberste Rechtsgrundlage verankert.'
+                    ]
+                },
+                comments: [
+                    {
+                        author: { ar: 'تميم 2', en: 'Tamim 2', de: 'Tamim 2' },
+                        date: { ar: '11 كانون الأول 2026', en: 'Dec 11, 2026', de: '11. Dez. 2026' },
+                        text: {
+                            ar: 'تحليل دقيق يضع اليد على الجرح. المحاصصة الطائفية هي الوجه الآخر للاستبداد، والحل الحقيقي هو المواطنة الفردية.',
+                            en: 'A sharp analysis that pinpoints the root cause. Sectarian quotas are the flip side of tyranny; the true solution is individual citizenship.',
+                            de: 'Eine präzise Analyse, die den Kern trifft. Konfessioneller Proporz ist die Kehrseite der Tyrannei; die wahre Lösung ist die individuelle Staatsbürgerschaft.'
+                        }
+                    }
+                ]
+            },
+            {
+                id: 2,
+                categoryKey: 'secular',
+                authorKey: 'tamim2',
+                author: { ar: 'تميم 2', en: 'Tamim 2', de: 'Tamim 2' },
+                date: { ar: '2 كانون الأول 2026', en: 'December 2, 2026', de: '2. Dezember 2026' },
+                readTime: { ar: '9 دقائق قراءة', en: '9 min read', de: '9 Min. Lesezeit' },
+                title: {
+                    ar: 'حياد الدولة تجاه الأديان: العلمانية كضمانة لحرية الضمير والتعايش المدني',
+                    en: 'State Neutrality Toward Religions: Secularism as a Guarantee for Freedom of Conscience and Civic Coexistence',
+                    de: 'Staatliche Neutralität gegenüber Religionen: Säkularismus als Garantie für Gewissensfreiheit und ziviles Zusammenleben'
+                },
+                summary: {
+                    ar: 'تفكيك الالتباسات المفاهيمية حول العلمانية في الخطاب السياسي السوري، وبيان كيف يحمي حياد الدولة المؤمنين وغير المؤمنين على حد سواء.',
+                    en: 'Deconstructing conceptual misconceptions surrounding secularism in Syrian political discourse, and demonstrating how state neutrality protects believers and non-believers alike.',
+                    de: 'Dekonstruktion begrifflicher Missverständnisse rund um den Säkularismus im syrischen politischen Diskurs und Aufzeigen, wie staatliche Neutralität Gläubige wie Nichtgläubige gleichermaßen schützt.'
+                },
+                content: {
+                    ar: [
+                        'كثيراً ما يُساء فهم مفهوم العلمانية في السياق العربي والسوري تحديداً، حيث يتم تصويرها خطأً بوصفها معاداة للدين أو إقصاءً للمتدينين. في الحقيقة، العلمانية في جوهرها الدستوري هي مبدأ تنظيمي يهدف إلى تحرير الدولة من الوصاية الدينية، وتحرير الدين من التوظيف السياسي السلطوي.',
+                        'في مجتمع متنوع ثقافياً ودينياً كالمجتمع السوري، يصبح تبني الدولة لهوية دينية محددة أو جعل الفقه الديني مصدراً رئيسياً للتشريع إعلاناً ضمنياً عن وجود مواطنين من الدرجة الأولى وآخرين من الدرجة الثانية. بينما تضمن الدولة المدنية العلمانية حرية الاعتقاد وممارسة الشعائر للجميع، دون أن تمنح أي جماعة امتيازاً قانونياً على حساب الأخرى.',
+                        'إن المادة 18 من العهد الدولي الخاص بالحقوق المدنية والسياسية تكفل لكل إنسان حرية الفكر والضمير والدين، وهذا الحق لا يمكن صونه عملياً إلا في ظل سلطة مدنية محايدة لا تتدخل في ضمائر الناس ولا تفرض عليهم أنماط حياة باسم المقدس.'
+                    ],
+                    en: [
+                        'Secularism is frequently misunderstood in the Arab and Syrian contexts, often misrepresented as hostility toward religion or exclusion of believers. In constitutional reality, secularism is an organizational principle aimed at liberating the state from religious tutelage while liberating religion from authoritarian political exploitation.',
+                        'In a culturally and religiously diverse society like Syria, adopting a specific religious state identity or making religious jurisprudence a primary source of legislation implicitly establishes first-class and second-class citizens. Conversely, a secular civil state guarantees freedom of belief and worship for all without granting legal privilege to any group over another.',
+                        'Article 18 of the International Covenant on Civil and Political Rights guarantees everyone freedom of thought, conscience, and religion—a right that can only be practically safeguarded under a neutral civil authority that neither polices consciences nor imposes lifestyles in the name of the sacred.'
+                    ],
+                    de: [
+                        'Der Begriff des Säkularismus wird im arabischen und syrischen Kontext häufig missverstanden und fälschlicherweise als Religionsfeindlichkeit dargestellt. Tatsächlich ist der Säkularismus ein verfassungsrechtliches Ordnungsprinzip, das darauf abzielt, den Staat von religiöser Bevormundung und die Religion von autoritärer politischer Instrumentalisierung zu befreien.',
+                        'In einer kulturell und religiös vielfältigen Gesellschaft wie Syrien führt die Festlegung einer staatlichen Religionsidentität oder religiöser Rechtsquellen unweigerlich zu Bürgern erster und zweiter Klasse. Ein säkularer Zivilstaat hingegen garantiert Glaubens- und Kultusfreiheit für alle, ohne einer Gruppe rechtliche Privilegien einzuräumen.',
+                        'Artikel 18 des UN-Zivilpakts garantiert jedem Menschen Gedanken-, Gewissens- und Religionsfreiheit – ein Recht, das praktisch nur unter einer neutralen zivilen Staatsgewalt geschützt werden kann.'
+                    ]
+                },
+                comments: [
+                    {
+                        author: { ar: 'تميم 3', en: 'Tamim 3', de: 'Tamim 3' },
+                        date: { ar: '3 كانون الأول 2026', en: 'Dec 3, 2026', de: '3. Dez. 2026' },
+                        text: {
+                            ar: 'توضيح رائع: تحرير الدين من السياسة وتحرير السياسة من الدين هو الشرط الأول للسلم الأهلي.',
+                            en: 'Brilliant clarification: liberating religion from politics and politics from religion is the primary condition for civil peace.',
+                            de: 'Hervorragende Klarstellung: Die Befreiung der Religion von der Politik und der Politik von der Religion ist die Grundvoraussetzung für inneren Frieden.'
+                        }
+                    }
+                ]
+            },
+            {
+                id: 3,
+                categoryKey: 'modernity',
+                authorKey: 'tamim4',
+                author: { ar: 'تميم 4', en: 'Tamim 4', de: 'Tamim 4' },
+                date: { ar: '15 تشرين الثاني 2026', en: 'November 15, 2026', de: '15. November 2026' },
+                readTime: { ar: '10 دقائق قراءة', en: '10 min read', de: '10 Min. Lesezeit' },
+                title: {
+                    ar: 'من الرعية إلى المواطن: تحديث قوانين الأحوال الشخصية والتربية المدنية',
+                    en: 'From Subject to Citizen: Modernizing Personal Status Laws and Civic Education',
+                    de: 'Vom Untertan zum Staatsbürger: Modernisierung des Personenstandsrechts und der politischen Bildung'
+                },
+                summary: {
+                    ar: 'دراسة نقدية في أثر تعدد المحاكم الطائفية على تماسك المجتمع السوري، وضرورة إقرار قانون أحوال شخصية مدني موحد.',
+                    en: 'A critical study on the impact of fragmented sectarian courts on Syrian social cohesion, and the necessity of enacting a unified civil personal status law.',
+                    de: 'Eine kritische Studie über die Auswirkungen konfessioneller Sondergerichte auf den gesellschaftlichen Zusammenhalt in Syrien und die Notwendigkeit eines einheitlichen zivilen Personenstandsgesetzes.'
+                },
+                content: {
+                    ar: [
+                        'لا يمكن الحديث عن مواطنة متساوية بينما يخضع السوريون لقوانين أحوال شخصية متباينة تبعاً لطوائفهم ومذاهبهم. إن تعدد المرجعيات القضائية في قضايا الزواج والطلاق والإرث والحضانة يكرس الانقسام العمودي داخل المجتمع، ويجعل الفرد رهينة لسلطة رجال الدين.',
+                        'إن الحداثة القانونية تقتضي سنّ قانون أحوال شخصية مدني موحد، يخضع له جميع المواطنين أمام قضاء مدني مستقل، ويكفل المساواة الكاملة في الحقوق والواجبات الأسرية، ويحمي حقوق الطفل والمرأة وفق المعايير الدولية.',
+                        'بالتوازي مع الإصلاح القانوني، تبرز الحاجة الملحة لثورة في المناهج التربوية تقوم على التفكير النقدي، الفلسفة، والتربية المدنية، لتنشئة أجيال تؤمن بالحوار والعقلانية وتحتكم إلى القانون لا إلى العصبيات التقليدية.'
+                    ],
+                    en: [
+                        'Equal citizenship cannot exist while Syrians are governed by disparate personal status laws based on their sects and denominations. Multiple judicial jurisdictions over marriage, divorce, inheritance, and custody entrench vertical divisions within society and leave individuals captive to clerical authority.',
+                        'Legal modernity requires enacting a unified civil personal status code applicable to all citizens before an independent civil judiciary, guaranteeing full equality in family rights and duties while protecting women’s and children’s rights in line with international standards.',
+                        'Alongside legal reform, there is an urgent need to transform educational curricula around critical thinking, philosophy, and civic education to raise generations committed to dialogue, rationality, and the rule of law rather than traditionalist allegiances.'
+                    ],
+                    de: [
+                        'Von gleicher Staatsbürgerschaft kann keine Rede sein, solange Syrer je nach Konfession unterschiedlichen Personenstandsgesetzen unterliegen. Die Zersplitterung der Rechtsprechung in Ehe-, Scheidungs-, Erb- und Sorgerechtsfragen verfestigt vertikale Spaltungen in der Gesellschaft.',
+                        'Rechtliche Modernität erfordert ein einheitliches ziviles Personenstandsgesetz vor einer unabhängigen Zivilgerichtsbarkeit, das volle Gleichberechtigung in familiären Rechten und Pflichten sowie den Schutz von Frauen- und Kinderrechten nach internationalen Standards gewährleistet.',
+                        'Parallel zur Rechtsreform bedarf es einer grundlegenden Erneuerung der Lehrpläne hin zu kritischem Denken, Philosophie und politischer Bildung, um Generationen heranzuziehen, die auf Dialog, Rationalität und Rechtsstaatlichkeit bauen.'
+                    ]
+                },
+                comments: []
+            }
+        ];
+
+        // حالة التطبيق الحالية
+        let currentLang = localStorage.getItem('civic_blog_lang') || 'ar';
+        let currentCategory = 'all';
+        let searchQuery = '';
+        let activeArticleId = null;
+        let currentFontSize = 16;
+
+        // 1. إدارة اللغة والاتجاه (Language & RTL/LTR Management)
+        function setLanguage(lang) {
+            if (!translations[lang]) return;
+            currentLang = lang;
+            localStorage.setItem('civic_blog_lang', lang);
+
+            const t = translations[lang];
+            const html = document.documentElement;
+            html.setAttribute('lang', lang);
+            html.setAttribute('dir', t.dir);
+            document.title = t.pageTitle;
+
+            // تحديث حالة أزرار اللغة في الشريط العلوي
+            ['ar', 'en', 'de'].forEach(code => {
+                const btn = document.getElementById(`lang-btn-${code}`);
+                if (code === lang) {
+                    btn.classList.add('bg-civic-navy', 'text-white', 'dark:bg-civic-gold', 'dark:text-slate-900');
+                    btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+                } else {
+                    btn.classList.remove('bg-civic-navy', 'text-white', 'dark:bg-civic-gold', 'dark:text-slate-900');
+                    btn.classList.add('text-slate-600', 'dark:text-slate-300');
+                }
+            });
+
+            // تحديث كافة العناصر الثابتة ذات السمة data-i18n
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (t[key]) {
+                    el.textContent = t[key];
+                }
+            });
+
+            // تحديث العناوين والنصوص الخاصة
+            document.getElementById('nav-brand-title').textContent = t.brandTitle;
+            document.getElementById('nav-brand-subtitle').textContent = t.brandSubtitle;
+            document.getElementById('footer-brand').textContent = t.brandTitle;
+            document.getElementById('hero-title').innerHTML = t.heroTitleHTML;
+            document.getElementById('search-input').placeholder = t.searchPlaceholder;
+            document.getElementById('mobile-search-input').placeholder = t.searchPlaceholder;
+            document.getElementById('newsletter-email').placeholder = t.newsletterPlaceholder;
+            document.getElementById('about-initials').textContent = t.aboutInitials;
+            document.getElementById('about-author-name').textContent = t.aboutAuthorName;
+            document.getElementById('art-author').value = t.defaultAuthorInput;
+
+            // تحديث بطاقة المقال المميز (id = 1)
+            const featured = articles.find(a => a.id === 1);
+            if (featured) {
+                document.getElementById('featured-title').textContent = getLocalized(featured.title);
+                document.getElementById('featured-summary').textContent = getLocalized(featured.summary);
+                document.getElementById('featured-author').textContent = getLocalized(featured.author);
+                document.getElementById('featured-read-time').textContent = getLocalized(featured.readTime);
+                document.getElementById('featured-initials').textContent = t.aboutInitials;
+            }
+
+            // إعادة بناء الأقسام الديناميكية باللغة المختارة
+            renderComparisonTable();
+            renderCategoryFilters();
+            renderArticles();
+            renderCharters();
+            renderManifestoPillars();
+
+            // إذا كانت نافذة قراءة مقال مفتوحة، حدّث محتواها فوراً
+            if (activeArticleId !== null) {
+                openArticleModal(activeArticleId);
+            }
+        }
+
+        // دالة مساعدة لاستخراج النص المترجم أو النص المدخل من المستخدم
+        function getLocalized(field) {
+            if (typeof field === 'string') return field;
+            return field[currentLang] || field['ar'] || '';
+        }
+
+        function getCategoryLabel(catKey) {
+            const t = translations[currentLang];
+            const map = {
+                secular: t.catSecular,
+                intl: t.catIntl,
+                rights: t.catRights,
+                modernity: t.catModernity
+            };
+            return map[catKey] || catKey;
+        }
+
+        // 2. تهيئة الوضع الليلي والنهاري
+        function initTheme() {
+            const savedTheme = localStorage.getItem('civic_blog_theme');
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            localStorage.setItem('civic_blog_theme', isDark ? 'dark' : 'light');
+            const t = translations[currentLang];
+            showToast(isDark ? t.toastThemeDark : t.toastThemeLight);
+        });
+
+        // نظام الإشعارات العائمة (Toast)
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-2 pointer-events-auto';
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-civic-gold"></span><span>${message}</span>`;
+            container.appendChild(toast);
+            
+            requestAnimationFrame(() => {
+                toast.classList.remove('opacity-0', 'translate-y-2');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // 3. بناء وتصفية جدول المقارنة السياسية والحقوقية
+        let activeCompGroup = 'all';
+        function renderComparisonTable() {
+            const t = translations[currentLang];
+            const alignClass = t.dir === 'rtl' ? 'text-right' : 'text-left';
+            const container = document.getElementById('comparison-table-container');
+
+            const rowsHtml = comparisonData.map(row => {
+                const hiddenClass = (activeCompGroup === 'all' || row.group === activeCompGroup) ? '' : 'hidden';
+                return `
+                    <tr data-group="${row.group}" class="comp-row ${hiddenClass} hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                        <td class="p-4 font-bold text-slate-900 dark:text-white align-top">${row.axis[currentLang]}</td>
+                        <td class="p-4 text-slate-700 dark:text-slate-300 bg-red-50/20 dark:bg-red-950/10 align-top">${row.assad[currentLang]}</td>
+                        <td class="p-4 text-slate-700 dark:text-slate-300 bg-amber-50/20 dark:bg-amber-950/10 align-top">${row.jolani[currentLang]}</td>
+                        <td class="p-4 text-slate-800 dark:text-slate-200 bg-emerald-50/25 dark:bg-emerald-950/10 align-top font-medium">${row.civil[currentLang]}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <table class="w-full ${alignClass} border-collapse min-w-[820px]">
+                    <thead>
+                        <tr class="border-b border-slate-200 dark:border-slate-700 bg-slate-100/90 dark:bg-slate-800/90 text-xs sm:text-sm">
+                            <th class="p-4 font-editorial font-bold text-slate-800 dark:text-slate-200 w-1/6">${t.compColAxis}</th>
+                            <th class="p-4 font-editorial font-bold text-red-800 dark:text-red-300 bg-red-50/60 dark:bg-red-950/25 w-[27%]">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-red-600 shrink-0"></span>
+                                    <span>${t.compColAssad}</span>
+                                </div>
+                            </th>
+                            <th class="p-4 font-editorial font-bold text-amber-800 dark:text-amber-300 bg-amber-50/60 dark:bg-amber-950/25 w-[27%]">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-600 shrink-0"></span>
+                                    <span>${t.compColJolani}</span>
+                                </div>
+                            </th>
+                            <th class="p-4 font-editorial font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-50/70 dark:bg-emerald-950/25 w-[30%]">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0"></span>
+                                    <span>${t.compColCivil}</span>
+                                </div>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200/80 dark:divide-slate-800 text-xs sm:text-sm leading-relaxed">
+                        ${rowsHtml}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function filterComparisonRows(group, btnElement) {
+            activeCompGroup = group;
+            const tabs = document.querySelectorAll('.comp-tab');
+            tabs.forEach(tab => {
+                tab.classList.remove('active', 'bg-civic-navy', 'text-white', 'dark:bg-civic-gold', 'dark:text-slate-900');
+                tab.classList.add('bg-white', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+            });
+            btnElement.classList.add('active', 'bg-civic-navy', 'text-white', 'dark:bg-civic-gold', 'dark:text-slate-900');
+            btnElement.classList.remove('bg-white', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+
+            renderComparisonTable();
+        }
+
+        // 4. أزرار تصفية المقالات وعرض الشبكة
+        function renderCategoryFilters() {
+            const t = translations[currentLang];
+            const categories = [
+                { key: 'all', label: t.catAll },
+                { key: 'secular', label: t.catSecular },
+                { key: 'intl', label: t.catIntl },
+                { key: 'rights', label: t.catRights },
+                { key: 'modernity', label: t.catModernity }
+            ];
+
+            const container = document.getElementById('category-filters');
+            container.innerHTML = categories.map(cat => {
+                const isActive = currentCategory === cat.key;
+                const activeClasses = isActive
+                    ? 'bg-civic-navy text-white dark:bg-civic-gold dark:text-slate-900'
+                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-civic-navy dark:hover:border-civic-gold';
+                return `
+                    <button onclick="selectCategory('${cat.key}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer ${activeClasses}">
+                        ${cat.label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(catKey) {
+            currentCategory = catKey;
+            renderCategoryFilters();
+            renderArticles();
+        }
+
+        function renderArticles() {
+            const t = translations[currentLang];
+            const articlesGrid = document.getElementById('articles-grid');
+            const noResults = document.getElementById('no-results');
+
+            const filtered = articles.filter(article => {
+                const matchesCat = currentCategory === 'all' || article.categoryKey === currentCategory;
+                const q = searchQuery.trim().toLowerCase();
+                const titleText = getLocalized(article.title).toLowerCase();
+                const summaryText = getLocalized(article.summary).toLowerCase();
+                const catText = getCategoryLabel(article.categoryKey).toLowerCase();
+                const bodyArr = Array.isArray(article.content) ? article.content : (article.content[currentLang] || article.content['ar'] || []);
+                
+                const matchesSearch = !q ||
+                    titleText.includes(q) ||
+                    summaryText.includes(q) ||
+                    catText.includes(q) ||
+                    bodyArr.some(p => p.toLowerCase().includes(q));
+                return matchesCat && matchesSearch;
+            });
+
+            articlesGrid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                noResults.classList.remove('hidden');
+                return;
+            } else {
+                noResults.classList.add('hidden');
+            }
+
+            filtered.forEach(article => {
+                const card = document.createElement('article');
+                card.className = 'bg-paper-card dark:bg-paper-darkCard rounded-2xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-civic-navy/40 dark:hover:border-civic-gold/40 transition-all flex flex-col justify-between group';
+                
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-civic-navy dark:text-civic-goldLight text-[11px] font-semibold">
+                                ${getCategoryLabel(article.categoryKey)}
+                            </span>
+                            <span class="text-[11px] text-slate-400 shrink-0">${getLocalized(article.readTime)}</span>
+                        </div>
+                        
+                        <h3 onclick="openArticleModal(${article.id})" class="font-editorial text-xl font-bold text-slate-900 dark:text-white mb-2.5 leading-snug group-hover:text-civic-navy dark:group-hover:text-civic-goldLight transition-colors cursor-pointer">
+                            ${getLocalized(article.title)}
+                        </h3>
+                        
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5 line-clamp-3">
+                            ${getLocalized(article.summary)}
+                        </p>
+                    </div>
+                    
+                    <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                            <span class="font-semibold text-slate-700 dark:text-slate-300 block">${getLocalized(article.author)}</span>
+                            <span>${getLocalized(article.date)}</span>
+                        </div>
+                        
+                        <button onclick="openArticleModal(${article.id})" class="inline-flex items-center gap-1 text-xs font-bold text-civic-navy dark:text-civic-goldLight hover:underline cursor-pointer">
+                            <span>${t.readArticle}</span>
+                            <svg class="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                articlesGrid.appendChild(card);
+            });
+        }
+
+        function handleSearch(e) {
+            searchQuery = e.target.value;
+            renderArticles();
+        }
+        document.getElementById('search-input').addEventListener('input', handleSearch);
+        document.getElementById('mobile-search-input').addEventListener('input', handleSearch);
+
+        function resetFilters() {
+            currentCategory = 'all';
+            searchQuery = '';
+            document.getElementById('search-input').value = '';
+            document.getElementById('mobile-search-input').value = '';
+            renderCategoryFilters();
+            renderArticles();
+        }
+
+        // 5. بناء ركن المواثيق الدولية والمرتكزات الفكرية
+        function renderCharters() {
+            const container = document.getElementById('charters-grid');
+            const borderSide = translations[currentLang].dir === 'rtl' ? 'border-r-4' : 'border-l-4';
+
+            container.innerHTML = chartersData.map(item => `
+                <div class="bg-paper-card dark:bg-paper-darkCard rounded-2xl p-6 border border-slate-200 dark:border-slate-700/80 shadow-sm hover:shadow-md transition-all">
+                    <div class="flex items-start justify-between gap-4 mb-3">
+                        <span class="px-3 py-1 rounded-lg ${item.badgeClass} text-xs font-bold">${item.badge[currentLang]}</span>
+                        <span class="text-xs text-slate-400 shrink-0">${item.org[currentLang]}</span>
+                    </div>
+                    <h3 class="font-editorial text-xl font-bold text-slate-900 dark:text-white mb-2">${item.title[currentLang]}</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">${item.desc[currentLang]}</p>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 ${borderSide} ${item.borderClass} text-xs text-slate-700 dark:text-slate-300">
+                        <strong>${item.noteLabel[currentLang]}</strong> ${item.note[currentLang]}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderManifestoPillars() {
+            const container = document.getElementById('manifesto-pillars');
+            container.innerHTML = manifestoPillarsData.map(p => `
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60">
+                    <h4 class="font-bold text-sm text-civic-navy dark:text-civic-goldLight mb-1">${p.title[currentLang]}</h4>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${p.desc[currentLang]}</p>
+                </div>
+            `).join('');
+        }
+
+        // 6. نافذة قراءة المقال والتعليقات (Article Reader Modal)
+        function openArticleModal(id) {
+            const article = articles.find(a => a.id === id);
+            if (!article) return;
+
+            activeArticleId = id;
+            document.getElementById('modal-category').textContent = getCategoryLabel(article.categoryKey);
+            document.getElementById('modal-title').textContent = getLocalized(article.title);
+            document.getElementById('modal-author').textContent = getLocalized(article.author);
+            document.getElementById('modal-date').textContent = getLocalized(article.date);
+            document.getElementById('modal-read-time').textContent = getLocalized(article.readTime);
+
+            const bodyArr = Array.isArray(article.content) ? article.content : (article.content[currentLang] || article.content['ar'] || []);
+            const modalBody = document.getElementById('modal-body');
+            modalBody.style.fontSize = `${currentFontSize}px`;
+            modalBody.innerHTML = bodyArr.map(paragraph => `<p>${paragraph}</p>`).join('');
+
+            renderComments(article);
+
+            const modal = document.getElementById('reader-modal');
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeArticleModal() {
+            document.getElementById('reader-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+            activeArticleId = null;
+        }
+
+        function adjustFontSize(delta) {
+            currentFontSize = Math.min(22, Math.max(14, currentFontSize + delta));
+            document.getElementById('modal-body').style.fontSize = `${currentFontSize}px`;
+        }
+
+        function copyCitation() {
+            const article = articles.find(a => a.id === activeArticleId);
+            if (!article) return;
+
+            const t = translations[currentLang];
+            const citationText = `${getLocalized(article.author)}, "${getLocalized(article.title)}", ${t.brandTitle}, ${getLocalized(article.date)}.`;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = citationText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(t.toastCopied);
+            } catch (err) {}
+            document.body.removeChild(tempInput);
+        }
+
+        function renderComments(article) {
+            const t = translations[currentLang];
+            const list = document.getElementById('comments-list');
+            if (!article.comments || article.comments.length === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-400 italic">${t.noCommentsText}</p>`;
+                return;
+            }
+
+            list.innerHTML = article.comments.map(c => `
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-bold text-slate-800 dark:text-slate-200">${getLocalized(c.author)}</span>
+                        <span class="text-[11px] text-slate-400">${getLocalized(c.date)}</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${getLocalized(c.text)}</p>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('comment-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!activeArticleId) return;
+
+            const t = translations[currentLang];
+            const authorInput = document.getElementById('comment-author');
+            const textInput = document.getElementById('comment-text');
+            const article = articles.find(a => a.id === activeArticleId);
+
+            if (article && authorInput.value.trim() && textInput.value.trim()) {
+                article.comments.unshift({
+                    author: authorInput.value.trim(),
+                    date: t.nowLabel,
+                    text: textInput.value.trim()
+                });
+                renderComments(article);
+                authorInput.value = '';
+                textInput.value = '';
+                showToast(t.toastCommentAdded);
+            }
+        });
+
+        // 7. لوحة تحكم الكاتب ونشر مقال جديد
+        function openEditorModal() {
+            document.getElementById('editor-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeEditorModal() {
+            document.getElementById('editor-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('new-article-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const t = translations[currentLang];
+            
+            const title = document.getElementById('art-title').value.trim();
+            const categoryKey = document.getElementById('art-category').value;
+            const author = document.getElementById('art-author').value.trim();
+            const summary = document.getElementById('art-summary').value.trim();
+            const rawContent = document.getElementById('art-content').value.trim();
+
+            const paragraphs = rawContent.split('\n').map(p => p.trim()).filter(p => p.length > 0);
+            const wordCount = rawContent.split(/\s+/).length;
+            const readMinutes = Math.max(2, Math.ceil(wordCount / 150));
+
+            const newArticle = {
+                id: Date.now(),
+                title,
+                categoryKey,
+                author,
+                date: { ar: '14 كانون الأول 2026', en: 'December 14, 2026', de: '14. Dezember 2026' },
+                readTime: { ar: `${readMinutes} دقائق قراءة`, en: `${readMinutes} min read`, de: `${readMinutes} Min. Lesezeit` },
+                summary,
+                content: paragraphs,
+                comments: []
+            };
+
+            articles.unshift(newArticle);
+            renderArticles();
+            closeEditorModal();
+            e.target.reset();
+            document.getElementById('art-author').value = t.defaultAuthorInput;
+            showToast(t.toastArticlePublished);
+            
+            document.getElementById('articles-section').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // 8. قائمة الجوال والنشرة البريدية
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
+        document.getElementById('newsletter-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            e.target.reset();
+            showToast(translations[currentLang].toastNewsletter);
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeArticleModal();
+                closeEditorModal();
+            }
+        });
+
+        // التشغيل الأولي عند تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            setLanguage(currentLang);
+        });
+    </script>
+</body>
+</html>
